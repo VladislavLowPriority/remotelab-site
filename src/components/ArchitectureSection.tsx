@@ -36,10 +36,10 @@ export function ArchitectureSection() {
     >
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         {/* Широкая двухколоночная композиция: крупная схема прямо на фоне страницы + шаги справа */}
-        <div className="grid grid-cols-1 xl:grid-cols-[2.25fr_1fr] gap-8 xl:gap-10 items-center">
+        <div className="grid grid-cols-1 md:grid-cols-[minmax(310px,410px)_1fr] min-[1180px]:grid-cols-[2.05fr_1fr] xl:grid-cols-[2.25fr_1fr] gap-7 lg:gap-8 xl:gap-10 items-center">
           {/* ЛЕВАЯ КОЛОНКА: Крупная архитектурная схема без белой подложки */}
           <Reveal className="min-w-0">
-            <div className="hidden lg:block" data-testid="architecture-svg-wrap">
+            <div className="hidden min-[1180px]:block" data-testid="architecture-svg-wrap">
               <svg
                 viewBox="6 12 908 476"
                 className="w-full h-auto block select-none"
@@ -877,8 +877,8 @@ export function ArchitectureSection() {
               </svg>
             </div>
 
-            {/* Мобильная и планшетная схема (< lg) */}
-            <div className="lg:hidden" data-testid="architecture-svg-mobile-wrap">
+            {/* Мобильная и планшетная схема (< 1180px) */}
+            <div className="min-[1180px]:hidden" data-testid="architecture-svg-mobile-wrap">
               <ArchitectureMobileDiagram
                 activeFlow={activeFlow}
                 isNodeActive={isNodeActive}
