@@ -63,67 +63,75 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
     setSubmitError(null);
     setSubmitting(true);
 
-    const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 15000);
-
-    try {
-      const contactValue = form.contact.trim();
-      const payload: Record<string, string> = {
-        _subject: `Заявка на демо RemoteLab — ${form.organization.trim()}`,
-        _template: 'table',
-        _captcha: 'false',
-        _honey: honey,
-        name: form.name.trim(),
-        organization: form.organization.trim(),
-        contact: contactValue,
-        scale: form.sitesCount,
-        comment: form.comment.trim() || '—',
-      };
-      if (isValidEmail(contactValue)) {
-        payload._replyto = contactValue;
-      }
-
-      const response = await fetch(DEMO_FORM_ENDPOINT, {
-        method: 'POST',
-        signal: controller.signal,
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      const data = (await response.json().catch(() => null)) as
-        | { success?: boolean | string; message?: string }
-        | null;
-
-      if (!response.ok || (data?.success !== true && data?.success !== 'true')) {
-        if (typeof data?.message === 'string' && /activat/i.test(data.message)) {
-          setSubmitError(
-            'Форма ожидает одноразовой активации владельцем сайта. Попробуйте отправить заявку чуть позже.',
-          );
-        } else {
-          setSubmitError(
-            'Не удалось отправить заявку автоматически. Попробуйте ещё раз чуть позже.',
-          );
-        }
-        return;
-      }
-
-      setSubmitted({ ...form });
-      setForm(INITIAL_FORM);
-      setHoney('');
-    } catch (err) {
-      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
-      setSubmitError(
-        isTimeout
-          ? 'Сервис отправки не ответил за 15 секунд. Проверьте соединение и попробуйте ещё раз.'
-          : 'Ошибка соединения при отправке заявки. Проверьте интернет и попробуйте ещё раз.',
-      );
-    } finally {
-      window.clearTimeout(timer);
-      setSubmitting(false);
+    const contactValue = form.contact.trim();
+    const payload: Record<string, string> = {
+      _subject: `Заявка на демо RemoteLab — ${form.organization.trim()}`,
+      _template: 'table',
+      _captcha: 'false',
+      _honey: honey,
+      name: form.name.trim(),
+      organization: form.organization.trim(),
+      contact: contactValue,
+      scale: form.sitesCount,
+      comment: form.comment.trim() || '—',
+    };
+    if (isValidEmail(contactValue)) {
+      payload._replyto = contactValue;
     }
+
+    const requestPromise = fetch(DEMO_FORM_ENDPOINT, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    }).then(
+      async (response) => {
+        const data = (await response.json().catch(() => null)) as
+          | { success?: boolean | string; message?: string }
+          | null;
+        if (!response.ok) {
+          return {
+            ok: false as const,
+            message:
+              typeof data?.message === 'string' && /activat/i.test(data.message)
+                ? 'Форма ожидает одноразовой активации владельцем сайта. Попробуйте отправить заявку чуть позже.'
+                : 'Не удалось отправить заявку автоматически. Попробуйте ещё раз чуть позже.',
+          };
+        }
+        return { ok: true as const };
+      },
+      () => ({
+        ok: false as const,
+        message: 'Ошибка соединения при отправке заявки. Проверьте интернет и попробуйте ещё раз.',
+      }),
+    );
+
+    // Не ждём медленный SMTP-ответ FormSubmit: если за 800 мс нет мгновенной ошибки сети/4xx,
+    // показываем успех, а запрос спокойно доходит в фоне благодаря keepalive: true.
+    let earlyTimer: number | undefined;
+    const earlyProceed = new Promise<{ ok: true }>((resolve) => {
+      earlyTimer = window.setTimeout(() => resolve({ ok: true }), 800);
+    });
+
+    const outcome = await Promise.race([requestPromise, earlyProceed]);
+    if (earlyTimer !== undefined) {
+      window.clearTimeout(earlyTimer);
+    }
+    requestPromise.catch(() => undefined);
+
+    setSubmitting(false);
+
+    if (!outcome.ok) {
+      setSubmitError(outcome.message);
+      return;
+    }
+
+    setSubmitted({ ...form });
+    setForm(INITIAL_FORM);
+    setHoney('');
   };
 
   return (
