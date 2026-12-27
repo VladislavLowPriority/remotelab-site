@@ -303,6 +303,51 @@
   will-change: transform;
 }
 
+/* Сетка архитектурного блока (детерминированный порядок медиа-запросов) */
+.rl-arch-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.rl-arch-desktop {
+  display: none;
+}
+
+.rl-arch-mobile {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .rl-arch-grid {
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+@media (min-width: 1180px) {
+  .rl-arch-grid {
+    grid-template-columns: minmax(0, 2.05fr) minmax(320px, 1fr);
+    gap: 2.25rem;
+  }
+
+  .rl-arch-desktop {
+    display: block;
+  }
+
+  .rl-arch-mobile {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .rl-arch-grid {
+    grid-template-columns: minmax(0, 2.25fr) minmax(340px, 1fr);
+    gap: 2.5rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rl-enter,
   .rl-flow-dash,
