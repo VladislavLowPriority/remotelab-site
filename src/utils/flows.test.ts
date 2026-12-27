@@ -58,36 +58,56 @@ test('validateDemoForm rejects empty and malformed inputs', () => {
   const emptyRes = validateDemoForm({
     name: '',
     organization: '',
-    email: '',
+    contact: '',
     sitesCount: '1-5',
     comment: '',
   });
   assert.equal(emptyRes.valid, false);
   assert.ok(emptyRes.errors.name);
   assert.ok(emptyRes.errors.organization);
-  assert.ok(emptyRes.errors.email);
+  assert.ok(emptyRes.errors.contact);
 
-  const badEmailRes = validateDemoForm({
-    name: 'Алексей Смирнов',
+  const badContactRes = validateDemoForm({
+    name: 'Алексей',
     organization: 'ПромАвтоматика',
-    email: 'not-an-email',
+    contact: 'abc-123',
     sitesCount: '1-5',
     comment: '',
   });
-  assert.equal(badEmailRes.valid, false);
-  assert.equal(badEmailRes.errors.name, undefined);
-  assert.equal(badEmailRes.errors.organization, undefined);
-  assert.ok(badEmailRes.errors.email);
+  assert.equal(badContactRes.valid, false);
+  assert.equal(badContactRes.errors.name, undefined);
+  assert.equal(badContactRes.errors.organization, undefined);
+  assert.ok(badContactRes.errors.contact);
 });
 
-test('validateDemoForm accepts complete valid request', () => {
-  const validRes = validateDemoForm({
-    name: 'Алексей Смирнов',
+test('validateDemoForm accepts valid email, phone, and telegram contacts', () => {
+  const emailRes = validateDemoForm({
+    name: 'Алексей',
     organization: 'ПромАвтоматика',
-    email: 'a.smirnov@promavtomatika.ru',
+    contact: 'a.smirnov@promavtomatika.ru',
     sitesCount: '6-20',
     comment: 'Нужен пилот для 8 промышленных площадок',
   });
-  assert.equal(validRes.valid, true);
-  assert.deepEqual(validRes.errors, {});
+  assert.equal(emailRes.valid, true);
+  assert.deepEqual(emailRes.errors, {});
+
+  const phoneRes = validateDemoForm({
+    name: 'Алексей',
+    organization: 'ПромАвтоматика',
+    contact: '+7 (999) 123-45-67',
+    sitesCount: '1-5',
+    comment: '',
+  });
+  assert.equal(phoneRes.valid, true);
+  assert.deepEqual(phoneRes.errors, {});
+
+  const tgRes = validateDemoForm({
+    name: 'Алексей',
+    organization: 'ПромАвтоматика',
+    contact: '@engineer_rl',
+    sitesCount: '1-5',
+    comment: '',
+  });
+  assert.equal(tgRes.valid, true);
+  assert.deepEqual(tgRes.errors, {});
 });

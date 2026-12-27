@@ -11,7 +11,7 @@ export interface FlowHighlightState {
 export interface DemoFormInput {
   name: string;
   organization: string;
-  email: string;
+  contact: string;
   sitesCount: string;
   comment: string;
 }
@@ -95,26 +95,44 @@ export function routeToHash(route: PageRoute): string {
 }
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_CHARS_PATTERN = /^[+\d()\s-]+$/;
+const TELEGRAM_PATTERN = /^@[a-zA-Z0-9_]{4,}$/;
+
+export function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value.trim());
+}
+
+export function isValidContact(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (isValidEmail(trimmed)) return true;
+  if (TELEGRAM_PATTERN.test(trimmed)) return true;
+  if (PHONE_CHARS_PATTERN.test(trimmed)) {
+    const digits = trimmed.replace(/\D/g, '');
+    return digits.length >= 7 && digits.length <= 15;
+  }
+  return false;
+}
 
 export function validateDemoForm(input: DemoFormInput): DemoFormValidationResult {
   const errors: Partial<Record<keyof DemoFormInput, string>> = {};
 
   const name = input.name.trim();
   const organization = input.organization.trim();
-  const email = input.email.trim();
+  const contact = input.contact.trim();
 
   if (name.length < 2) {
-    errors.name = 'Укажите имя и фамилию (минимум 2 символа).';
+    errors.name = 'Укажите, как к вам обращаться (минимум 2 символа).';
   }
 
   if (organization.length < 2) {
     errors.organization = 'Укажите название организации или подразделения.';
   }
 
-  if (!email) {
-    errors.email = 'Введите рабочий адрес электронной почты.';
-  } else if (!EMAIL_PATTERN.test(email)) {
-    errors.email = 'Проверьте формат электронной почты (например, name@company.ru).';
+  if (!contact) {
+    errors.contact = 'Укажите email, номер телефона или @telegram.';
+  } else if (!isValidContact(contact)) {
+    errors.contact = 'Введите корректный email, номер телефона (от 7 цифр) или @telegram.';
   }
 
   return {

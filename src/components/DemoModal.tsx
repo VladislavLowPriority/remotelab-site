@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
-import { validateDemoForm, type DemoFormInput } from '../utils/flows';
+import { isValidEmail, validateDemoForm, type DemoFormInput } from '../utils/flows';
 
 const DEMO_CONTACT_EMAIL = 'vkacalov2002@gmail.com';
 // После активации письма от FormSubmit адрес можно заменить на выданный hash-код
@@ -14,7 +14,7 @@ interface DemoModalProps {
 const INITIAL_FORM: DemoFormInput = {
   name: '',
   organization: '',
-  email: '',
+  contact: '',
   sitesCount: '1–5 площадок',
   comment: '',
 };
@@ -64,25 +64,34 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
     setSubmitError(null);
     setSubmitting(true);
 
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 15000);
+
     try {
+      const contactValue = form.contact.trim();
+      const payload: Record<string, string> = {
+        _subject: `Заявка на демо RemoteLab — ${form.organization.trim()}`,
+        _template: 'table',
+        _captcha: 'false',
+        _honey: honey,
+        name: form.name.trim(),
+        organization: form.organization.trim(),
+        contact: contactValue,
+        scale: form.sitesCount,
+        comment: form.comment.trim() || '—',
+      };
+      if (isValidEmail(contactValue)) {
+        payload._replyto = contactValue;
+      }
+
       const response = await fetch(DEMO_FORM_ENDPOINT, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          _subject: `Заявка на демо RemoteLab — ${form.organization.trim()}`,
-          _replyto: form.email.trim(),
-          _template: 'table',
-          _captcha: 'false',
-          _honey: honey,
-          'Имя и фамилия': form.name.trim(),
-          Организация: form.organization.trim(),
-          'Рабочий email': form.email.trim(),
-          'Масштаб внедрения': form.sitesCount,
-          Комментарий: form.comment.trim() || '—',
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = (await response.json().catch(() => null)) as
@@ -90,20 +99,30 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
         | null;
 
       if (!response.ok || (data?.success !== true && data?.success !== 'true')) {
-        setSubmitError(
-          'Не удалось отправить заявку автоматически. Попробуйте ещё раз или напишите напрямую на почту ниже.',
-        );
+        if (typeof data?.message === 'string' && /activat/i.test(data.message)) {
+          setSubmitError(
+            `Форма ожидает одноразовой активации: письмо от FormSubmit уже отправлено на ${DEMO_CONTACT_EMAIL} (проверьте «Входящие» и «Спам» и нажмите Activate Form).`,
+          );
+        } else {
+          setSubmitError(
+            'Не удалось отправить заявку автоматически. Попробуйте ещё раз или напишите напрямую на почту ниже.',
+          );
+        }
         return;
       }
 
       setSubmitted({ ...form });
       setForm(INITIAL_FORM);
       setHoney('');
-    } catch {
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setSubmitError(
-        'Ошибка соединения при отправке заявки. Попробуйте ещё раз или напишите напрямую на почту ниже.',
+        isTimeout
+          ? 'Сервис отправки не ответил за 15 секунд. Попробуйте ещё раз или напишите напрямую на почту ниже.'
+          : 'Ошибка соединения при отправке заявки. Попробуйте ещё раз или напишите напрямую на почту ниже.',
       );
     } finally {
+      window.clearTimeout(timer);
       setSubmitting(false);
     }
   };
@@ -171,7 +190,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed" style={{ color: 'var(--ink-2)' }}>
                     Спасибо, {submitted.name}. Мы подготовим демонстрацию для организации «
-                    {submitted.organization}» и свяжемся по адресу {submitted.email}.
+                    {submitted.organization}» и свяжемся по указанному контакту: {submitted.contact}.
                   </p>
                 </div>
               </div>
@@ -214,7 +233,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                 className="block text-xs font-semibold mb-1.5"
                 style={{ color: 'var(--ink-2)' }}
               >
-                Имя и фамилия *
+                Как к Вам обращаться? *
               </label>
               <input
                 id="demo-name"
@@ -225,7 +244,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                   setForm((prev) => ({ ...prev, name: e.target.value }));
                   if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                 }}
-                placeholder="Алексей Смирнов"
+                placeholder="Например, Алексей"
                 className="w-full rounded-md px-3.5 py-2.5 text-sm border transition-colors"
                 style={{
                   backgroundColor: 'var(--field-bg)',
@@ -276,32 +295,32 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
 
               <div>
                 <label
-                  htmlFor="demo-email"
+                  htmlFor="demo-contact"
                   className="block text-xs font-semibold mb-1.5"
                   style={{ color: 'var(--ink-2)' }}
                 >
-                  Рабочий email *
+                  Способ связи *
                 </label>
                 <input
-                  id="demo-email"
-                  type="email"
+                  id="demo-contact"
+                  type="text"
                   disabled={submitting}
-                  value={form.email}
+                  value={form.contact}
                   onChange={(e) => {
-                    setForm((prev) => ({ ...prev, email: e.target.value }));
-                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    setForm((prev) => ({ ...prev, contact: e.target.value }));
+                    if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
                   }}
-                  placeholder="engineer@company.ru"
+                  placeholder="Email, телефон или @telegram"
                   className="w-full rounded-md px-3.5 py-2.5 text-sm border transition-colors"
                   style={{
                     backgroundColor: 'var(--field-bg)',
-                    borderColor: errors.email ? 'var(--bad-line)' : 'var(--field-line)',
+                    borderColor: errors.contact ? 'var(--bad-line)' : 'var(--field-line)',
                     color: 'var(--ink)',
                   }}
                 />
-                {errors.email && (
+                {errors.contact && (
                   <p className="mt-1 text-xs font-medium" style={{ color: 'var(--bad)' }} role="alert">
-                    {errors.email}
+                    {errors.contact}
                   </p>
                 )}
               </div>
