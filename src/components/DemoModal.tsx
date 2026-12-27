@@ -2,9 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { isValidEmail, validateDemoForm, type DemoFormInput } from '../utils/flows';
 
-const DEMO_CONTACT_EMAIL = 'vkacalov2002@gmail.com';
-// После активации письма от FormSubmit адрес можно заменить на выданный hash-код
-const DEMO_FORM_ENDPOINT = `https://formsubmit.co/ajax/${DEMO_CONTACT_EMAIL}`;
+// Анонимный hash-эндпоинт FormSubmit (открытая почта в коде не хранится)
+const DEMO_FORM_ENDPOINT = 'https://formsubmit.co/ajax/6bae780ed61da046b866a869b0b1a790';
 
 interface DemoModalProps {
   open: boolean;
@@ -101,11 +100,11 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
       if (!response.ok || (data?.success !== true && data?.success !== 'true')) {
         if (typeof data?.message === 'string' && /activat/i.test(data.message)) {
           setSubmitError(
-            `Форма ожидает одноразовой активации: письмо от FormSubmit уже отправлено на ${DEMO_CONTACT_EMAIL} (проверьте «Входящие» и «Спам» и нажмите Activate Form).`,
+            'Форма ожидает одноразовой активации владельцем сайта. Попробуйте отправить заявку чуть позже.',
           );
         } else {
           setSubmitError(
-            'Не удалось отправить заявку автоматически. Попробуйте ещё раз или напишите напрямую на почту ниже.',
+            'Не удалось отправить заявку автоматически. Попробуйте ещё раз чуть позже.',
           );
         }
         return;
@@ -118,8 +117,8 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
       const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setSubmitError(
         isTimeout
-          ? 'Сервис отправки не ответил за 15 секунд. Попробуйте ещё раз или напишите напрямую на почту ниже.'
-          : 'Ошибка соединения при отправке заявки. Попробуйте ещё раз или напишите напрямую на почту ниже.',
+          ? 'Сервис отправки не ответил за 15 секунд. Проверьте соединение и попробуйте ещё раз.'
+          : 'Ошибка соединения при отправке заявки. Проверьте интернет и попробуйте ещё раз.',
       );
     } finally {
       window.clearTimeout(timer);
@@ -389,15 +388,6 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <p>{submitError}</p>
-                  <a
-                    href={`mailto:${DEMO_CONTACT_EMAIL}?subject=${encodeURIComponent(
-                      `Заявка на демо RemoteLab${form.organization.trim() ? ` — ${form.organization.trim()}` : ''}`,
-                    )}`}
-                    className="inline-block mt-1 font-semibold underline"
-                    style={{ color: 'var(--accent)' }}
-                  >
-                    {DEMO_CONTACT_EMAIL}
-                  </a>
                 </div>
               </div>
             )}
