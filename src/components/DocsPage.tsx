@@ -15,6 +15,7 @@ import type { DocBlock, InlineSpan } from '../data/docsTypes';
 import { docsTargetToHash } from '../utils/docsSearch';
 import { DocsCodeBlock } from './docs/DocsCodeBlock';
 import { DocsDiagrams } from './docs/DocsDiagrams';
+import { DocsScreenshot } from './docs/DocsScreenshot';
 import { DocsSearchBox } from './docs/DocsSearchBox';
 import { DocsSidebar } from './docs/DocsSidebar';
 import { DocsToc } from './docs/DocsToc';
@@ -299,6 +300,16 @@ export function DocsPage({
       }
       case 'diagram':
         return <DocsDiagrams key={key} id={block.id} caption={block.caption} />;
+      case 'screenshot':
+        return (
+          <DocsScreenshot
+            key={key}
+            src={block.src}
+            alt={block.alt}
+            caption={block.caption}
+            label={block.label}
+          />
+        );
     }
   };
 

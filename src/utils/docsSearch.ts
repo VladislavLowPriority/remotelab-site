@@ -83,6 +83,8 @@ export function blockToText(block: DocBlock): string {
       return `${block.title ? `${block.title} ` : ''}${block.code}`;
     case 'diagram':
       return block.caption;
+    case 'screenshot':
+      return `${block.label ? `${block.label} ` : ''}${block.caption}`;
   }
 }
 

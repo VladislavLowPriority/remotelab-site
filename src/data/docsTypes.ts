@@ -15,7 +15,8 @@ export type DocBlock =
   | { type: 'table'; headers: string[]; rows: InlineSpan[][][] }
   | { type: 'code'; language: DocCodeLanguage; title?: string; code: string }
   | { type: 'callout'; tone: 'info' | 'warn' | 'tip'; title?: string; content: InlineSpan[] }
-  | { type: 'diagram'; id: DocDiagramId; caption: string };
+  | { type: 'diagram'; id: DocDiagramId; caption: string }
+  | { type: 'screenshot'; src: string; alt: string; caption: string; label?: string };
 
 export interface DocSection {
   id: string;
