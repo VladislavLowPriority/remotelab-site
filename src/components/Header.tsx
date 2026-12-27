@@ -15,11 +15,7 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
         borderColor: 'var(--line)',
       }}
     >
-      <div
-        className={`mx-auto flex h-16 items-center justify-between sm:justify-start gap-3 sm:gap-10 px-4 sm:px-6 lg:px-8 ${
-          activeRoute === 'docs' ? 'max-w-[90rem]' : 'max-w-[77.5rem]'
-        }`}
-      >
+      <div className="mx-auto flex h-16 max-w-[90rem] items-center justify-between sm:justify-start gap-3 sm:gap-10 px-4 sm:px-6 lg:px-8">
         {/* Зона 1: Логотип и название бренда */}
         <a
           href="#/"

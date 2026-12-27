@@ -14,11 +14,7 @@ export function Footer({ activeRoute = 'product', onNavigate }: FooterProps) {
         borderColor: 'var(--line)',
       }}
     >
-      <div
-        className={`mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-          activeRoute === 'docs' ? 'max-w-[90rem]' : 'max-w-[77.5rem]'
-        }`}
-      >
+      <div className="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
           <span className="font-display text-sm font-extrabold tracking-tight" style={{ color: 'var(--ink)' }}>
             RemoteLab
