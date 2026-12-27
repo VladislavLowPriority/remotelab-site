@@ -289,7 +289,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                     if (errors.organization)
                       setErrors((prev) => ({ ...prev, organization: undefined }));
                   }}
-                  placeholder="Название компании"
+                  placeholder=""
                   className="w-full rounded-md px-3.5 py-2.5 text-sm border transition-colors"
                   style={{
                     backgroundColor: 'var(--field-bg)',
@@ -322,7 +322,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                     setForm((prev) => ({ ...prev, contact: nextContact }));
                     if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
                   }}
-                  placeholder="Email, телефон или @telegram"
+                  placeholder="Email, телефон или @tg/max"
                   className="w-full rounded-md px-3.5 py-2.5 text-sm border transition-colors"
                   style={{
                     backgroundColor: 'var(--field-bg)',

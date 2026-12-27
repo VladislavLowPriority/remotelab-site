@@ -245,9 +245,9 @@
   animation: rl-dash-flow 4.8s linear infinite;
 }
 
-/* Фирменная стыковка логотипа: Lab прилетает справа и сразу отскакивает от Remote */
+/* Фирменная стыковка логотипа: Lab прилетает справа, врезается и откалывает фрагмент у «o» */
 :root {
-  --rl-dock-duration: 780ms;            /* общая длительность анимации */
+  --rl-dock-duration: 920ms;            /* общая длительность анимации */
   --rl-dock-delay: 80ms;                /* задержка перед стартом при загрузке */
   --rl-dock-from: min(140px, 24vw);     /* откуда справа прилетает Lab */
   --rl-dock-hit: -3px;                  /* насколько слегка врезается в Remote */
@@ -282,7 +282,7 @@
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
@@ -302,18 +302,79 @@
     animation-timing-function: ease-out;
   }
   100% {
-    transform: translate3d(0, 0, 0);
+    transform: none;
   }
 }
 
 .rl-lab-dock {
   animation: rl-lab-dock var(--rl-dock-duration) var(--rl-dock-delay) both;
-  will-change: transform, opacity;
 }
 
 .rl-remote-recoil {
   animation: rl-remote-recoil var(--rl-dock-duration) var(--rl-dock-delay) both;
-  will-change: transform;
+}
+
+@keyframes rl-o-solid {
+  0%,
+  37.9% {
+    opacity: 1;
+  }
+  38%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes rl-o-base {
+  0%,
+  37.9% {
+    opacity: 0;
+  }
+  38%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes rl-o-shard {
+  0%,
+  37.9% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  38% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.22, 0.72, 0.3, 1);
+  }
+  48% {
+    opacity: 0.8;
+    transform: translate(-5px, -2px) rotate(-20deg);
+    animation-timing-function: ease-out;
+  }
+  62% {
+    opacity: 0.4;
+    transform: translate(-6px, -3px) rotate(-40deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-8px,50px) rotate(-80deg);
+  }
+}
+
+.rl-o-solid {
+  animation: rl-o-solid var(--rl-dock-duration) var(--rl-dock-delay) both;
+}
+
+.rl-o-base {
+  animation: rl-o-base var(--rl-dock-duration) var(--rl-dock-delay) both;
+}
+
+.rl-o-shard {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rl-o-shard var(--rl-dock-duration) var(--rl-dock-delay) both;
 }
 
 /* Сетка архитектурного блока (детерминированный порядок медиа-запросов) */
@@ -365,8 +426,20 @@
   .rl-enter,
   .rl-flow-dash,
   .rl-lab-dock,
-  .rl-remote-recoil {
+  .rl-remote-recoil,
+  .rl-o-solid,
+  .rl-o-base,
+  .rl-o-shard {
     animation: none !important;
+  }
+
+  .rl-o-solid,
+  .rl-o-shard {
+    opacity: 0 !important;
+  }
+
+  .rl-o-base {
+    opacity: 1 !important;
   }
 
   .rl-reveal {
