@@ -1,6 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
 import { validateDemoForm, type DemoFormInput } from '../utils/flows';
+
+const DEMO_CONTACT_EMAIL = 'vkacalov2002@gmail.com';
+// После активации письма от FormSubmit адрес можно заменить на выданный hash-код
+const DEMO_FORM_ENDPOINT = `https://formsubmit.co/ajax/${DEMO_CONTACT_EMAIL}`;
 
 interface DemoModalProps {
   open: boolean;
@@ -19,35 +23,89 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
   const [form, setForm] = useState<DemoFormInput>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof DemoFormInput, string>>>({});
   const [submitted, setSubmitted] = useState<DemoFormInput | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [honey, setHoney] = useState('');
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !submitting) {
         onClose();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
+  }, [open, onClose, submitting]);
 
   if (!open) return null;
 
   const handleClose = () => {
+    if (submitting) return;
     setErrors({});
     setSubmitted(null);
+    setSubmitError(null);
+    setSubmitting(false);
+    setHoney('');
     onClose();
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
+
     const result = validateDemoForm(form);
     if (!result.valid) {
       setErrors(result.errors);
       return;
     }
+
     setErrors({});
-    setSubmitted({ ...form });
+    setSubmitError(null);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(DEMO_FORM_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `Заявка на демо RemoteLab — ${form.organization.trim()}`,
+          _replyto: form.email.trim(),
+          _template: 'table',
+          _captcha: 'false',
+          _honey: honey,
+          'Имя и фамилия': form.name.trim(),
+          Организация: form.organization.trim(),
+          'Рабочий email': form.email.trim(),
+          'Масштаб внедрения': form.sitesCount,
+          Комментарий: form.comment.trim() || '—',
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as
+        | { success?: boolean | string; message?: string }
+        | null;
+
+      if (!response.ok || (data?.success !== true && data?.success !== 'true')) {
+        setSubmitError(
+          'Не удалось отправить заявку автоматически. Попробуйте ещё раз или напишите напрямую на почту ниже.',
+        );
+        return;
+      }
+
+      setSubmitted({ ...form });
+      setForm(INITIAL_FORM);
+      setHoney('');
+    } catch {
+      setSubmitError(
+        'Ошибка соединения при отправке заявки. Попробуйте ещё раз или напишите напрямую на почту ниже.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -138,6 +196,18 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+            {/* Скрытое поле защиты от спам-ботов */}
+            <input
+              type="text"
+              name="_honey"
+              value={honey}
+              onChange={(e) => setHoney(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+
             <div>
               <label
                 htmlFor="demo-name"
@@ -149,6 +219,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
               <input
                 id="demo-name"
                 type="text"
+                disabled={submitting}
                 value={form.name}
                 onChange={(e) => {
                   setForm((prev) => ({ ...prev, name: e.target.value }));
@@ -181,6 +252,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                 <input
                   id="demo-org"
                   type="text"
+                  disabled={submitting}
                   value={form.organization}
                   onChange={(e) => {
                     setForm((prev) => ({ ...prev, organization: e.target.value }));
@@ -213,6 +285,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                 <input
                   id="demo-email"
                   type="email"
+                  disabled={submitting}
                   value={form.email}
                   onChange={(e) => {
                     setForm((prev) => ({ ...prev, email: e.target.value }));
@@ -244,6 +317,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
               </label>
               <select
                 id="demo-sites"
+                disabled={submitting}
                 value={form.sitesCount}
                 onChange={(e) => setForm((prev) => ({ ...prev, sitesCount: e.target.value }))}
                 className="w-full rounded-md px-3.5 py-2.5 text-sm border"
@@ -270,6 +344,7 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
               <textarea
                 id="demo-comment"
                 rows={3}
+                disabled={submitting}
                 value={form.comment}
                 onChange={(e) => setForm((prev) => ({ ...prev, comment: e.target.value }))}
                 placeholder="Какие контроллеры, веб-интерфейсы или камеры планируете подключать"
@@ -282,11 +357,38 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
               />
             </div>
 
+            {submitError && (
+              <div
+                role="alert"
+                className="rounded-md border px-3.5 py-2.5 flex items-start gap-2.5 text-xs sm:text-[13px] leading-relaxed"
+                style={{
+                  backgroundColor: 'var(--bad-soft)',
+                  borderColor: 'var(--bad-line)',
+                  color: 'var(--bad)',
+                }}
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <p>{submitError}</p>
+                  <a
+                    href={`mailto:${DEMO_CONTACT_EMAIL}?subject=${encodeURIComponent(
+                      `Заявка на демо RemoteLab${form.organization.trim() ? ` — ${form.organization.trim()}` : ''}`,
+                    )}`}
+                    className="inline-block mt-1 font-semibold underline"
+                    style={{ color: 'var(--accent)' }}
+                  >
+                    {DEMO_CONTACT_EMAIL}
+                  </a>
+                </div>
+              </div>
+            )}
+
             <div className="pt-2 flex items-center justify-end gap-3">
               <button
                 type="button"
+                disabled={submitting}
                 onClick={handleClose}
-                className="px-4 py-2.5 text-sm font-medium rounded-md border cursor-pointer"
+                className="px-4 py-2.5 text-sm font-medium rounded-md border cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: 'var(--panel-2)',
                   borderColor: 'var(--line-2)',
@@ -297,13 +399,15 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
               </button>
               <button
                 type="submit"
-                className="chamfer-btn px-6 py-2.5 text-sm font-semibold cursor-pointer"
+                disabled={submitting}
+                className="chamfer-btn inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-ink)',
                 }}
               >
-                Отправить заявку
+                {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                {submitting ? 'Отправка…' : 'Отправить заявку'}
               </button>
             </div>
           </form>
