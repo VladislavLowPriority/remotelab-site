@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPARISON_ROWS } from '../data/siteData';
 import {
+  formatContactInput,
   getFlowHighlightState,
   parseRouteFromHash,
   routeToHash,
@@ -54,7 +55,26 @@ test('getFlowHighlightState returns exact nodes and edges for video flow', () =>
   assert.equal(video.activeEdges.has('user-video'), true);
 });
 
-test('validateDemoForm rejects empty and malformed inputs', () => {
+test('formatContactInput auto-formats Russian phone numbers and leaves text untouched', () => {
+  assert.equal(formatContactInput(''), '');
+  assert.equal(formatContactInput('8'), '8');
+  assert.equal(formatContactInput('87', '8'), '+7 (7');
+  assert.equal(formatContactInput('+7', '+'), '+7');
+  assert.equal(formatContactInput('+79', '+7'), '+7 (9');
+  assert.equal(formatContactInput('89991234567'), '+7 (999) 123-45-67');
+  assert.equal(formatContactInput('+79991234'), '+7 (999) 123-4');
+  assert.equal(formatContactInput('+79991234567890'), '+7 (999) 123-45-67');
+  // Deleting back into prefix does not trap user
+  assert.equal(formatContactInput('+7', '+7 (9'), '+7');
+  assert.equal(formatContactInput('+', '+7'), '+');
+  // Non-RU international & free text/email/telegram stay untouched
+  assert.equal(formatContactInput('+375291234567'), '+375291234567');
+  assert.equal(formatContactInput('user@company.ru'), 'user@company.ru');
+  assert.equal(formatContactInput('@engineer_rl'), '@engineer_rl');
+  assert.equal(formatContactInput('Написать в Telegram @rl'), 'Написать в Telegram @rl');
+});
+
+test('validateDemoForm rejects empty, too short, and incomplete phone inputs', () => {
   const emptyRes = validateDemoForm({
     name: '',
     organization: '',
@@ -67,47 +87,34 @@ test('validateDemoForm rejects empty and malformed inputs', () => {
   assert.ok(emptyRes.errors.organization);
   assert.ok(emptyRes.errors.contact);
 
-  const badContactRes = validateDemoForm({
+  const shortPhoneRes = validateDemoForm({
     name: 'Алексей',
     organization: 'ПромАвтоматика',
-    contact: 'abc-123',
+    contact: '+7 (99',
     sitesCount: '1-5',
     comment: '',
   });
-  assert.equal(badContactRes.valid, false);
-  assert.equal(badContactRes.errors.name, undefined);
-  assert.equal(badContactRes.errors.organization, undefined);
-  assert.ok(badContactRes.errors.contact);
+  assert.equal(shortPhoneRes.valid, false);
+  assert.equal(shortPhoneRes.errors.name, undefined);
+  assert.equal(shortPhoneRes.errors.organization, undefined);
+  assert.ok(shortPhoneRes.errors.contact);
 });
 
-test('validateDemoForm accepts valid email, phone, and telegram contacts', () => {
-  const emailRes = validateDemoForm({
-    name: 'Алексей',
-    organization: 'ПромАвтоматика',
-    contact: 'a.smirnov@promavtomatika.ru',
-    sitesCount: '6-20',
-    comment: 'Нужен пилот для 8 промышленных площадок',
-  });
-  assert.equal(emailRes.valid, true);
-  assert.deepEqual(emailRes.errors, {});
-
-  const phoneRes = validateDemoForm({
-    name: 'Алексей',
-    organization: 'ПромАвтоматика',
-    contact: '+7 (999) 123-45-67',
-    sitesCount: '1-5',
-    comment: '',
-  });
-  assert.equal(phoneRes.valid, true);
-  assert.deepEqual(phoneRes.errors, {});
-
-  const tgRes = validateDemoForm({
-    name: 'Алексей',
-    organization: 'ПромАвтоматика',
-    contact: '@engineer_rl',
-    sitesCount: '1-5',
-    comment: '',
-  });
-  assert.equal(tgRes.valid, true);
-  assert.deepEqual(tgRes.errors, {});
+test('validateDemoForm accepts valid email, phone, telegram, and free text contacts', () => {
+  for (const contact of [
+    'a.smirnov@promavtomatika.ru',
+    '+7 (999) 123-45-67',
+    '@engineer_rl',
+    'Телеграм: engineer_rl',
+  ]) {
+    const res = validateDemoForm({
+      name: 'Алексей',
+      organization: 'ПромАвтоматика',
+      contact,
+      sitesCount: '1-5',
+      comment: '',
+    });
+    assert.equal(res.valid, true, `Expected valid contact: ${contact}`);
+    assert.deepEqual(res.errors, {});
+  }
 });

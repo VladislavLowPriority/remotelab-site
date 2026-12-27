@@ -96,22 +96,53 @@ export function routeToHash(route: PageRoute): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_CHARS_PATTERN = /^[+\d()\s-]+$/;
-const TELEGRAM_PATTERN = /^@[a-zA-Z0-9_]{4,}$/;
 
 export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim());
 }
 
+/**
+ * Автоматически включает удобную маску +7 (XXX) XXX-XX-XX, если пользователь
+ * вводит номер телефона. Текст, email и Telegram оставляет без изменений.
+ */
+export function formatContactInput(nextValue: string, prevValue = ''): string {
+  if (!nextValue) return '';
+  if (!PHONE_CHARS_PATTERN.test(nextValue)) return nextValue;
+
+  const isDeleting = nextValue.length < prevValue.length;
+  const trimmed = nextValue.trimStart();
+  const digits = nextValue.replace(/\D/g, '');
+
+  if (digits.length === 0) return nextValue;
+
+  // При удалении не мешаем стереть код страны +7 / + / 8
+  if (isDeleting && digits.length <= 1) {
+    return nextValue;
+  }
+
+  // Включаем маску для +7..., 7X... и 8X... (при одиночной 7/8 ждём вторую цифру)
+  const isRuPrefix =
+    trimmed.startsWith('+7') ||
+    (digits.length >= 2 && (trimmed.startsWith('7') || trimmed.startsWith('8')));
+
+  if (!isRuPrefix) return nextValue;
+
+  const sub = digits.slice(1, 11);
+  if (sub.length === 0) return '+7';
+  if (sub.length <= 3) return `+7 (${sub}`;
+  if (sub.length <= 6) return `+7 (${sub.slice(0, 3)}) ${sub.slice(3)}`;
+  if (sub.length <= 8) return `+7 (${sub.slice(0, 3)}) ${sub.slice(3, 6)}-${sub.slice(6)}`;
+  return `+7 (${sub.slice(0, 3)}) ${sub.slice(3, 6)}-${sub.slice(6, 8)}-${sub.slice(8)}`;
+}
+
 export function isValidContact(value: string): boolean {
   const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (isValidEmail(trimmed)) return true;
-  if (TELEGRAM_PATTERN.test(trimmed)) return true;
+  if (trimmed.length < 3) return false;
   if (PHONE_CHARS_PATTERN.test(trimmed)) {
     const digits = trimmed.replace(/\D/g, '');
     return digits.length >= 7 && digits.length <= 15;
   }
-  return false;
+  return true;
 }
 
 export function validateDemoForm(input: DemoFormInput): DemoFormValidationResult {
@@ -130,9 +161,11 @@ export function validateDemoForm(input: DemoFormInput): DemoFormValidationResult
   }
 
   if (!contact) {
-    errors.contact = 'Укажите email, номер телефона или @telegram.';
+    errors.contact = 'Укажите email, номер телефона или другой способ связи.';
   } else if (!isValidContact(contact)) {
-    errors.contact = 'Введите корректный email, номер телефона (от 7 цифр) или @telegram.';
+    errors.contact = PHONE_CHARS_PATTERN.test(contact)
+      ? 'Введите полный номер телефона (минимум 7 цифр).'
+      : 'Укажите минимум 3 символа для способа связи.';
   }
 
   return {

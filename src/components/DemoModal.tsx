@@ -1,6 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, X } from 'lucide-react';
-import { isValidEmail, validateDemoForm, type DemoFormInput } from '../utils/flows';
+import {
+  formatContactInput,
+  isValidEmail,
+  validateDemoForm,
+  type DemoFormInput,
+} from '../utils/flows';
 
 // Анонимный hash-эндпоинт FormSubmit (открытая почта в коде не хранится)
 const DEMO_FORM_ENDPOINT = 'https://formsubmit.co/ajax/6bae780ed61da046b866a869b0b1a790';
@@ -251,7 +256,6 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                   setForm((prev) => ({ ...prev, name: e.target.value }));
                   if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                 }}
-                placeholder="Например, Алексей"
                 className="w-full rounded-md px-3.5 py-2.5 text-sm border transition-colors"
                 style={{
                   backgroundColor: 'var(--field-bg)',
@@ -314,7 +318,8 @@ export function DemoModal({ open, onClose }: DemoModalProps) {
                   disabled={submitting}
                   value={form.contact}
                   onChange={(e) => {
-                    setForm((prev) => ({ ...prev, contact: e.target.value }));
+                    const nextContact = formatContactInput(e.target.value, form.contact);
+                    setForm((prev) => ({ ...prev, contact: nextContact }));
                     if (errors.contact) setErrors((prev) => ({ ...prev, contact: undefined }));
                   }}
                   placeholder="Email, телефон или @telegram"
