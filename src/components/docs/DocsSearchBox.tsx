@@ -137,7 +137,7 @@ export function DocsSearchBox({
           aria-expanded={showPopover}
           role="combobox"
           aria-autocomplete="list"
-          className="w-full rounded-md border py-2 pl-9 pr-8 text-[13.5px] outline-none transition-colors"
+          className="w-full rounded-md border py-2 pl-9 pr-8 text-[0.84375rem] outline-none transition-colors"
           style={{
             backgroundColor: 'var(--panel-2)',
             borderColor: open ? 'var(--accent-line)' : 'var(--line-2)',
@@ -163,7 +163,7 @@ export function DocsSearchBox({
       {showPopover && (
         <div
           role="listbox"
-          className="absolute right-0 left-0 xl:left-auto xl:w-[360px] z-50 mt-2 max-h-[420px] overflow-y-auto rounded-lg border shadow-lg"
+          className="absolute right-0 left-0 xl:left-auto xl:w-[22.5rem] z-50 mt-2 max-h-[26.25rem] overflow-y-auto rounded-lg border shadow-lg"
           style={{
             backgroundColor: 'var(--panel)',
             borderColor: 'var(--line-2)',
@@ -190,12 +190,12 @@ export function DocsSearchBox({
                         backgroundColor: isSelected ? 'var(--accent-soft)' : 'transparent',
                       }}
                     >
-                      <div className="text-[11px] font-medium" style={{ color: 'var(--ink-4)' }}>
+                      <div className="text-[0.6875rem] font-medium" style={{ color: 'var(--ink-4)' }}>
                         {item.groupTitle ? `${item.groupTitle} / ` : ''}
                         <span style={{ color: 'var(--accent)' }}>{item.pageTitle}</span>
                       </div>
                       {item.sectionTitle && (
-                        <div className="mt-0.5 text-[13px] font-semibold" style={{ color: 'var(--ink)' }}>
+                        <div className="mt-0.5 text-[0.8125rem] font-semibold" style={{ color: 'var(--ink)' }}>
                           {highlightMatches(item.sectionTitle, query)}
                         </div>
                       )}

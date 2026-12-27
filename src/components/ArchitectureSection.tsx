@@ -34,7 +34,7 @@ export function ArchitectureSection() {
       className="py-12 sm:py-16 scroll-mt-20"
       aria-labelledby="how-it-works-heading"
     >
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[87.5rem] px-4 sm:px-6 lg:px-8">
         {/* Широкая двухколоночная композиция: крупная схема прямо на фоне страницы + шаги справа */}
         <div className="rl-arch-grid">
           {/* ЛЕВАЯ КОЛОНКА: Крупная архитектурная схема без белой подложки */}
@@ -942,7 +942,7 @@ export function ArchitectureSection() {
                       <span className="flex-1 min-w-0">
                         <span className="flex items-center justify-between gap-2">
                           <span
-                            className="font-display text-[15px] font-bold leading-snug transition-colors group-hover:text-[var(--accent)]"
+                            className="font-display text-[0.9375rem] font-bold leading-snug transition-colors group-hover:text-[var(--accent)]"
                             style={{
                               color: isSelected ? 'var(--accent)' : 'var(--ink)',
                             }}
@@ -960,7 +960,7 @@ export function ArchitectureSection() {
                           />
                         </span>
                         <span
-                          className="block mt-1 text-[13.5px] leading-relaxed"
+                          className="block mt-1 text-[0.84375rem] leading-relaxed"
                           style={{
                             color: isSelected ? 'var(--ink-2)' : 'var(--ink-3)',
                           }}

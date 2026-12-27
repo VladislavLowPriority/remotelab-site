@@ -44,7 +44,7 @@ function SupportCell({ status, note }: { status: ComparisonSupport; note?: strin
           <Minus className="w-3.5 h-3.5 stroke-[2.7]" aria-hidden="true" />
         </span>
         {note && (
-          <span className="text-[11px] leading-tight text-center" style={{ color: 'var(--warn)' }}>
+          <span className="text-[0.6875rem] leading-tight text-center" style={{ color: 'var(--warn)' }}>
             {note}
           </span>
         )}
@@ -75,7 +75,7 @@ function SupportCell({ status, note }: { status: ComparisonSupport; note?: strin
 export function ComparisonSection({ onRequestDemo, onOpenDocs }: ComparisonSectionProps) {
   return (
     <section className="py-12 sm:py-16" aria-labelledby="comparison-heading">
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[77.5rem] px-4 sm:px-6 lg:px-8">
         <Reveal className="max-w-3xl">
           <h2
             id="comparison-heading"
@@ -117,7 +117,7 @@ export function ComparisonSection({ onRequestDemo, onOpenDocs }: ComparisonSecti
                   </th>
                   <th
                     scope="col"
-                    className="py-3.5 sm:py-4 px-2 sm:px-6 text-center text-[11px] sm:text-sm font-display font-bold w-[76px] sm:w-44 md:w-52 border-l"
+                    className="py-3.5 sm:py-4 px-2 sm:px-6 text-center text-[0.6875rem] sm:text-sm font-display font-bold w-[4.75rem] sm:w-44 md:w-52 border-l"
                     style={{
                       color: 'var(--accent)',
                       borderColor: 'var(--line)',
@@ -127,7 +127,7 @@ export function ComparisonSection({ onRequestDemo, onOpenDocs }: ComparisonSecti
                   </th>
                   <th
                     scope="col"
-                    className="py-3.5 sm:py-4 px-2 sm:px-6 text-center text-[11px] sm:text-sm font-semibold w-[84px] sm:w-48 md:w-56 border-l"
+                    className="py-3.5 sm:py-4 px-2 sm:px-6 text-center text-[0.6875rem] sm:text-sm font-semibold w-[5.25rem] sm:w-48 md:w-56 border-l"
                     style={{
                       color: 'var(--ink-3)',
                       borderColor: 'var(--line)',
@@ -147,7 +147,7 @@ export function ComparisonSection({ onRequestDemo, onOpenDocs }: ComparisonSecti
                     style={{ borderColor: 'var(--line)' }}
                   >
                     <td
-                      className="py-3 sm:py-4 px-3 sm:px-6 text-[12.5px] sm:text-[15px] leading-snug break-words"
+                      className="py-3 sm:py-4 px-3 sm:px-6 text-[0.78125rem] sm:text-[0.9375rem] leading-snug break-words"
                       style={{ color: 'var(--ink)' }}
                     >
                       {row.feature}

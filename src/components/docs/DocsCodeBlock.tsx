@@ -256,7 +256,7 @@ export function DocsCodeBlock({ code, language, title }: DocsCodeBlockProps) {
 
       <div className="overflow-x-auto">
         <pre
-          className={`m-0 py-3 font-mono-tech text-[12.5px] leading-[1.65] ${
+          className={`m-0 py-3 font-mono-tech text-[0.78125rem] leading-[1.65] ${
             !title ? 'pr-11' : ''
           }`}
           style={{ color: 'var(--ink-2)' }}

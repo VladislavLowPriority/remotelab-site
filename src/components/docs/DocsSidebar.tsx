@@ -69,7 +69,7 @@ export function DocsSidebar({
                 type="button"
                 onClick={() => onSelectPage(item.pageId)}
                 aria-current={isActive ? 'page' : undefined}
-                className="w-full text-left rounded-md px-2.5 py-1.5 text-[13.5px] leading-snug transition-colors cursor-pointer"
+                className="w-full text-left rounded-md px-2.5 py-1.5 text-[0.84375rem] leading-snug transition-colors cursor-pointer"
                 style={{
                   backgroundColor: isActive ? 'var(--accent-soft)' : 'transparent',
                   color: isActive ? 'var(--accent)' : depth === 0 ? 'var(--ink)' : 'var(--ink-2)',
@@ -90,7 +90,7 @@ export function DocsSidebar({
               type="button"
               onClick={() => toggleGroup(item.id)}
               aria-expanded={isOpen}
-              className="w-full flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left text-[13.5px] font-medium leading-snug transition-colors cursor-pointer hover:bg-[var(--panel-3)]/50"
+              className="w-full flex items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left text-[0.84375rem] font-medium leading-snug transition-colors cursor-pointer hover:bg-[var(--panel-3)]/50"
               style={{
                 color: containsActive || isOpen ? 'var(--accent)' : 'var(--ink)',
               }}

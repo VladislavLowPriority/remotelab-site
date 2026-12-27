@@ -114,7 +114,7 @@ export function DocsPage({
     switch (block.type) {
       case 'p':
         return (
-          <p key={key} className="mt-4 text-[15px] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
+          <p key={key} className="mt-4 text-[0.9375rem] leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
             {renderInline(block.content, key)}
           </p>
         );
@@ -124,7 +124,7 @@ export function DocsPage({
             {block.items.map((item, idx) => (
               <li
                 key={`${key}-li-${idx}`}
-                className="flex items-start gap-3 text-[15px] leading-[1.65]"
+                className="flex items-start gap-3 text-[0.9375rem] leading-[1.65]"
                 style={{ color: 'var(--ink-2)' }}
               >
                 <span
@@ -143,7 +143,7 @@ export function DocsPage({
             {block.items.map((item, idx) => (
               <li
                 key={`${key}-oli-${idx}`}
-                className="pl-1 text-[15px] leading-[1.65] marker:font-semibold marker:text-[var(--ink)]"
+                className="pl-1 text-[0.9375rem] leading-[1.65] marker:font-semibold marker:text-[var(--ink)]"
               >
                 {renderInline(item, `${key}-oli-${idx}`)}
               </li>
@@ -172,7 +172,7 @@ export function DocsPage({
                     >
                       {(cIdx > 0 || block.headers.length >= 3) && block.headers[cIdx] && (
                         <div
-                          className="text-[11px] font-semibold uppercase tracking-wide mb-1"
+                          className="text-[0.6875rem] font-semibold uppercase tracking-wide mb-1"
                           style={{ color: 'var(--ink-4)' }}
                         >
                           {block.headers[cIdx]}
@@ -180,7 +180,7 @@ export function DocsPage({
                       )}
                       <div
                         className={`min-w-0 break-words leading-relaxed ${
-                          cIdx === 0 ? 'text-[14px] font-semibold' : 'text-[13.5px]'
+                          cIdx === 0 ? 'text-sm font-semibold' : 'text-[0.84375rem]'
                         }`}
                         style={{ color: cIdx === 0 ? 'var(--ink)' : 'var(--ink-2)' }}
                       >
@@ -200,7 +200,7 @@ export function DocsPage({
                 borderColor: 'var(--line)',
               }}
             >
-              <table className="w-full border-collapse text-left text-[13.5px]">
+              <table className="w-full border-collapse text-left text-[0.84375rem]">
                 <thead>
                   <tr
                     className="border-b"
@@ -212,7 +212,7 @@ export function DocsPage({
                     {block.headers.map((header, idx) => (
                       <th
                         key={`${key}-th-${idx}`}
-                        className="px-4 py-3 font-display font-bold text-[13px] whitespace-nowrap"
+                        className="px-4 py-3 font-display font-bold text-[0.8125rem] whitespace-nowrap"
                         style={{ color: 'var(--ink)' }}
                       >
                         {header}
@@ -287,7 +287,7 @@ export function DocsPage({
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div className="min-w-0 text-[14px] leading-[1.65]" style={{ color: 'var(--ink-2)' }}>
+            <div className="min-w-0 text-sm leading-[1.65]" style={{ color: 'var(--ink-2)' }}>
               {block.title && (
                 <p className="font-display font-bold mb-1" style={{ color: 'var(--ink)' }}>
                   {block.title}
@@ -323,7 +323,7 @@ export function DocsPage({
           borderColor: 'var(--line)',
         }}
       >
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-2.5 flex items-center gap-3">
+        <div className="mx-auto max-w-[90rem] px-4 sm:px-6 py-2.5 flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileNavOpen(true)}
@@ -388,11 +388,11 @@ export function DocsPage({
       )}
 
       {/* Основная 3-колоночная сетка в духе Deckhouse */}
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 flex items-start gap-0">
+      <div className="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-8 flex items-start gap-0">
         {/* Левая колонка: дерево навигации */}
         <aside
           aria-label="Разделы документации"
-          className="hidden lg:block w-[236px] xl:w-[252px] shrink-0 sticky top-[65px] max-h-[calc(100vh-65px)] overflow-y-auto border-r"
+          className="hidden lg:block w-[14.75rem] xl:w-[15.75rem] shrink-0 sticky top-[calc(4rem+1px)] max-h-[calc(100vh-4rem-1px)] overflow-y-auto border-r"
           style={{
             borderColor: 'var(--line)',
             backgroundColor: 'var(--panel)',
@@ -407,7 +407,7 @@ export function DocsPage({
         {/* Центральная колонка: контент статьи */}
         <article className="min-w-0 flex-1 py-8 sm:py-10 lg:px-8 xl:px-12">
           {/* Хлебные крошки */}
-          <nav aria-label="Хлебные крошки" className="flex flex-wrap items-center gap-1.5 text-[12.5px]">
+          <nav aria-label="Хлебные крошки" className="flex flex-wrap items-center gap-1.5 text-[0.78125rem]">
             {breadcrumbs.map((crumb, idx) => {
               const isLast = idx === breadcrumbs.length - 1;
               return (
@@ -451,7 +451,7 @@ export function DocsPage({
             {page.title}
           </h1>
 
-          <p className="mt-4 text-[16px] leading-[1.68] max-w-3xl" style={{ color: 'var(--ink-2)' }}>
+          <p className="mt-4 text-base leading-[1.68] max-w-3xl" style={{ color: 'var(--ink-2)' }}>
             {page.summary}
           </p>
 
@@ -527,10 +527,10 @@ export function DocsPage({
                 >
                   <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span className="min-w-0 flex flex-col">
-                    <span className="text-[11px] font-medium leading-tight" style={{ color: 'var(--ink-3)' }}>
+                    <span className="text-[0.6875rem] font-medium leading-tight" style={{ color: 'var(--ink-3)' }}>
                       {prev.groupTitle ?? 'Предыдущий раздел'}
                     </span>
-                    <span className="text-[13.5px] font-semibold leading-snug">
+                    <span className="text-[0.84375rem] font-semibold leading-snug">
                       {prev.title}
                     </span>
                   </span>
@@ -549,10 +549,10 @@ export function DocsPage({
                   }}
                 >
                   <span className="min-w-0 flex flex-col">
-                    <span className="text-[11px] font-medium leading-tight" style={{ color: 'var(--ink-3)' }}>
+                    <span className="text-[0.6875rem] font-medium leading-tight" style={{ color: 'var(--ink-3)' }}>
                       {next.groupTitle ?? 'Следующий раздел'}
                     </span>
-                    <span className="text-[13.5px] font-semibold leading-snug">
+                    <span className="text-[0.84375rem] font-semibold leading-snug">
                       {next.title}
                     </span>
                   </span>
@@ -566,7 +566,7 @@ export function DocsPage({
         {/* Правая колонка: поиск (без overflow-clip для выпадающего списка) + прокручиваемое оглавление */}
         <aside
           aria-label="Поиск и оглавление"
-          className="hidden xl:flex flex-col w-[248px] shrink-0 sticky top-[65px] max-h-[calc(100vh-65px)] pt-8 pb-6 pl-5 z-20"
+          className="hidden xl:flex flex-col w-[15.5rem] shrink-0 sticky top-[calc(4rem+1px)] max-h-[calc(100vh-4rem-1px)] pt-8 pb-6 pl-5 z-20"
         >
           <div className="shrink-0">
             <DocsSearchBox onSelectResult={onNavigateDoc} />

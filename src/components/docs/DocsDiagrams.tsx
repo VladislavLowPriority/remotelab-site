@@ -367,13 +367,13 @@ function ConnectionFlowDiagram() {
               >
                 {step.num}
               </span>
-              <span className="font-display text-[13.5px] font-bold leading-tight" style={{ color: 'var(--ink)' }}>
+              <span className="font-display text-[0.84375rem] font-bold leading-tight" style={{ color: 'var(--ink)' }}>
                 {step.title}
               </span>
             </div>
 
             <div
-              className="rounded border px-2.5 py-1.5 font-mono-tech text-[11px] font-semibold leading-snug break-words"
+              className="rounded border px-2.5 py-1.5 font-mono-tech text-[0.6875rem] font-semibold leading-snug break-words"
               style={{
                 backgroundColor: 'var(--panel)',
                 borderColor: 'var(--line)',
@@ -383,7 +383,7 @@ function ConnectionFlowDiagram() {
               {step.cmd}
             </div>
 
-            <p className="text-[12px] leading-relaxed break-words" style={{ color: 'var(--ink-2)' }}>
+            <p className="text-xs leading-relaxed break-words" style={{ color: 'var(--ink-2)' }}>
               {step.desc}
             </p>
           </div>

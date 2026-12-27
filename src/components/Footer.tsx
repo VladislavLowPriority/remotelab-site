@@ -16,7 +16,7 @@ export function Footer({ activeRoute = 'product', onNavigate }: FooterProps) {
     >
       <div
         className={`mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${
-          activeRoute === 'docs' ? 'max-w-[1440px]' : 'max-w-[1240px]'
+          activeRoute === 'docs' ? 'max-w-[90rem]' : 'max-w-[77.5rem]'
         }`}
       >
         <div className="flex items-center gap-2.5">

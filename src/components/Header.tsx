@@ -17,7 +17,7 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
     >
       <div
         className={`mx-auto flex h-16 items-center justify-between sm:justify-start gap-3 sm:gap-10 px-4 sm:px-6 lg:px-8 ${
-          activeRoute === 'docs' ? 'max-w-[1440px]' : 'max-w-[1240px]'
+          activeRoute === 'docs' ? 'max-w-[90rem]' : 'max-w-[77.5rem]'
         }`}
       >
         {/* Зона 1: Логотип и название бренда */}
@@ -32,7 +32,7 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
         >
           <BrandMark variant="rl" size="sm" />
           <span
-            className="font-display text-base sm:text-[19px] font-bold tracking-tight transition-colors"
+            className="font-display text-base sm:text-[1.1875rem] font-bold tracking-tight transition-colors"
             style={{ color: 'var(--ink)' }}
           >
             RemoteLab
@@ -45,7 +45,7 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
             type="button"
             onClick={() => onNavigate('product')}
             aria-current={activeRoute === 'product' ? 'page' : undefined}
-            className="px-3 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3 sm:px-3.5 py-1.5 text-[0.8125rem] sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             style={{
               backgroundColor: activeRoute === 'product' ? 'var(--accent-soft)' : 'transparent',
               color: activeRoute === 'product' ? 'var(--accent)' : 'var(--ink-2)',
@@ -57,7 +57,7 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
             type="button"
             onClick={() => onNavigate('docs')}
             aria-current={activeRoute === 'docs' ? 'page' : undefined}
-            className="px-3 sm:px-3.5 py-1.5 text-[13px] sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3 sm:px-3.5 py-1.5 text-[0.8125rem] sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             style={{
               backgroundColor: activeRoute === 'docs' ? 'var(--accent-soft)' : 'transparent',
               color: activeRoute === 'docs' ? 'var(--accent)' : 'var(--ink-2)',

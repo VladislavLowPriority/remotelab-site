@@ -30,7 +30,7 @@ export function CapabilitiesAndScenarios({
     <>
       {/* Блок возможностей: чистая сетка с фирменными стилизованными иллюстрациями */}
       <section className="py-12 sm:py-16" aria-labelledby="capabilities-heading">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[77.5rem] px-4 sm:px-6 lg:px-8">
           <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <h2
               id="capabilities-heading"
@@ -87,7 +87,7 @@ export function CapabilitiesAndScenarios({
                       {item.title}
                     </h3>
                     <p
-                      className="mt-2.5 text-sm sm:text-[15px] leading-relaxed"
+                      className="mt-2.5 text-sm sm:text-[0.9375rem] leading-relaxed"
                       style={{ color: 'var(--ink-2)' }}
                     >
                       {item.description}
@@ -102,7 +102,7 @@ export function CapabilitiesAndScenarios({
 
       {/* Сценарии применения: контрастный скошенный архитектурный блок */}
       <section className="py-6 sm:py-10" aria-labelledby="scenarios-heading">
-        <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[77.5rem] px-4 sm:px-6 lg:px-8">
           <Reveal>
             <div
               className="chamfer-section p-[1px]"
@@ -151,7 +151,7 @@ export function CapabilitiesAndScenarios({
                               {scenario.audience}
                             </p>
                             <h3
-                              className="mt-1 font-display text-base sm:text-[17px] font-bold leading-snug"
+                              className="mt-1 font-display text-base sm:text-[1.0625rem] font-bold leading-snug"
                               style={{ color: 'var(--ink)' }}
                             >
                               {scenario.title}

@@ -57,7 +57,7 @@ export function DocsToc({ pageId, sections, onJump }: DocsTocProps) {
 
   return (
     <nav aria-label="На этой странице" className="mt-7">
-      <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--ink-4)' }}>
+      <p className="text-[0.6875rem] font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--ink-4)' }}>
         На этой странице
       </p>
       <ul className="space-y-1 border-l" style={{ borderColor: 'var(--line)' }}>
@@ -73,7 +73,7 @@ export function DocsToc({ pageId, sections, onJump }: DocsTocProps) {
                   onJump(section.id);
                 }}
                 aria-current={isActive ? 'location' : undefined}
-                className={`-ml-px w-full text-left border-l-2 py-1 text-[13px] leading-snug transition-colors cursor-pointer ${
+                className={`-ml-px w-full text-left border-l-2 py-1 text-[0.8125rem] leading-snug transition-colors cursor-pointer ${
                   isSub ? 'pl-6' : 'pl-3.5'
                 }`}
                 style={{

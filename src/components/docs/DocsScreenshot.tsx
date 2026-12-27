@@ -42,7 +42,7 @@ export function DocsScreenshot({ src, alt, caption, label }: DocsScreenshotProps
           }}
         >
           <span
-            className="min-w-0 truncate font-mono-tech text-[11.5px] font-medium"
+            className="min-w-0 truncate font-mono-tech text-[0.71875rem] font-medium"
             style={{ color: 'var(--ink-3)' }}
           >
             {label ?? alt}
@@ -80,7 +80,7 @@ export function DocsScreenshot({ src, alt, caption, label }: DocsScreenshotProps
       </div>
 
       <figcaption
-        className="mt-2.5 text-[13px] leading-relaxed"
+        className="mt-2.5 text-[0.8125rem] leading-relaxed"
         style={{ color: 'var(--ink-3)' }}
       >
         {caption}
@@ -95,7 +95,7 @@ export function DocsScreenshot({ src, alt, caption, label }: DocsScreenshotProps
           onClick={() => setOpen(false)}
         >
           <div
-            className="relative w-full max-w-[1360px] max-h-[92vh] flex flex-col overflow-hidden rounded-lg border shadow-2xl"
+            className="relative w-full max-w-[85rem] max-h-[92vh] flex flex-col overflow-hidden rounded-lg border shadow-2xl"
             style={{
               backgroundColor: 'var(--panel)',
               borderColor: 'var(--line)',
@@ -110,7 +110,7 @@ export function DocsScreenshot({ src, alt, caption, label }: DocsScreenshotProps
               }}
             >
               <span
-                className="min-w-0 truncate font-mono-tech text-[12px] font-medium"
+                className="min-w-0 truncate font-mono-tech text-xs font-medium"
                 style={{ color: 'var(--ink)' }}
               >
                 {label ?? alt}
@@ -138,7 +138,7 @@ export function DocsScreenshot({ src, alt, caption, label }: DocsScreenshotProps
               />
             </div>
             <div
-              className="border-t px-4 py-2.5 text-[13px] shrink-0"
+              className="border-t px-4 py-2.5 text-[0.8125rem] shrink-0"
               style={{
                 borderColor: 'var(--line)',
                 color: 'var(--ink-2)',

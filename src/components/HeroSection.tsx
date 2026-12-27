@@ -88,7 +88,7 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
         borderColor: 'var(--line-2)',
       }}
     >
-      <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-11 sm:pb-14">
+      <div className="mx-auto max-w-[77.5rem] px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-11 sm:pb-14">
         {/* Центральная подача продукта */}
         <div className="mx-auto max-w-3xl text-center">
           <p
@@ -116,7 +116,7 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
             <button
               type="button"
               onClick={onRequestDemo}
-              className="group chamfer-btn inline-flex items-center gap-2 px-8 py-3.5 text-sm sm:text-[15px] font-semibold transition-colors whitespace-nowrap cursor-pointer"
+              className="group chamfer-btn inline-flex items-center gap-2 px-8 py-3.5 text-sm sm:text-[0.9375rem] font-semibold transition-colors whitespace-nowrap cursor-pointer"
               style={{
                 backgroundColor: 'var(--accent)',
                 color: 'var(--accent-ink)',
@@ -152,13 +152,13 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
               >
                 <Art className="w-11 h-11 mb-3.5 transition-transform duration-200 group-hover:-translate-y-0.5" />
                 <h2
-                  className="font-display text-[15px] font-bold leading-snug"
+                  className="font-display text-[0.9375rem] font-bold leading-snug"
                   style={{ color: 'var(--ink)' }}
                 >
                   {pillar.title}
                 </h2>
                 <p
-                  className="mt-1.5 max-w-[280px] text-sm leading-snug"
+                  className="mt-1.5 max-w-[17.5rem] text-sm leading-snug"
                   style={{ color: 'var(--ink-3)' }}
                 >
                   {pillar.text}

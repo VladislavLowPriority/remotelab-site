@@ -61,6 +61,19 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Пропорциональный масштаб 125% для настольных мониторов 1920×1080 (при 100% DPI в ОС) */
+  @media (min-width: 1680px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    html {
+      font-size: 125%;
+    }
+  }
+
   body {
     margin: 0;
     background-color: var(--bg);
@@ -328,7 +341,7 @@
 
 @media (min-width: 1180px) {
   .rl-arch-grid {
-    grid-template-columns: minmax(0, 2.05fr) minmax(320px, 1fr);
+    grid-template-columns: minmax(0, 2.05fr) minmax(20rem, 1fr);
     gap: 2.25rem;
   }
 
@@ -343,7 +356,7 @@
 
 @media (min-width: 1280px) {
   .rl-arch-grid {
-    grid-template-columns: minmax(0, 2.25fr) minmax(340px, 1fr);
+    grid-template-columns: minmax(0, 2.25fr) minmax(21.25rem, 1fr);
     gap: 2.5rem;
   }
 }
