@@ -1,0 +1,6 @@
+{
+  "name": "RemoteLab",
+  "description": "Платформа защищённого удалённого доступа к промышленным контроллерам, стендам, веб-панелям и видеокамерам без VPN и белых IP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
