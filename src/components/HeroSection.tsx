@@ -40,7 +40,7 @@ function RemoteLabWordmark() {
           style={{
             height: '1em',
             width: 'auto',
-            color: 'var(--ink)',
+            color: 'var(--ink-3)',
           }}
           fill="currentColor"
         >
@@ -148,7 +148,7 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
             style={{ color: 'var(--ink-2)', '--rl-delay': '120ms' } as CSSProperties}
           >
             Защищённый удалённый доступ к контроллерам, веб-панелям, видеокамерам и внутренним
-            TCP/SSH-сервисам. Временные билеты, исходящие обратные туннели без белого IP и полный
+            TCP/SSH-сервисам. Временные билеты, исходящие обратные туннели без белого IP и
             аудит действий.
           </p>
 
