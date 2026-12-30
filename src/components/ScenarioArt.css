@@ -1,16 +1,13 @@
-/* Сценарные анимации: по кругу при наведении, один цикл при появлении в кадре */
+/* Сценарные анимации: начатый цикл всегда доигрывает до конца */
 .sa {
   animation-duration: 8s;
   animation-timing-function: ease-in-out;
 }
 
-[data-play='true'] .sa { animation-name: var(--sa); }
-
-@media (hover: hover) {
-  article:hover .sa {
-    animation-name: var(--sa);
-    animation-iteration-count: infinite;
-  }
+/* Запуском и остановкой управляет ScenarioArt */
+[data-play='true'] .sa {
+  animation-name: var(--sa);
+  animation-iteration-count: infinite;
 }
 
 .sa-blink { animation: sa-blink 1.4s steps(1, end) infinite; }

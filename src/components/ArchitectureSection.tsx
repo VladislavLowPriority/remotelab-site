@@ -201,10 +201,10 @@ export function ArchitectureSection() {
                 <g>
                   <polygon
                     points="610,16 888,16 910,38 910,484 610,484"
-                    fill="#e3e8f0"
-                    stroke="rgba(15, 23, 42, 0.25)"
+                    fill="#ffffff"
+                    stroke="rgba(15, 23, 42, 0.2)"
                     strokeWidth="1.4"
-                    strokeDasharray="6 4"
+                    filter="url(#node-shadow)"
                   />
                   {/* Верхняя изумрудная акцентная полоса площадки */}
                   <rect x="610" y="16" width="84" height="4" fill="#0d703e" />
@@ -535,10 +535,14 @@ export function ArchitectureSection() {
                     stroke={isNodeActive('audit') ? 'rgba(15,23,42,0.34)' : 'rgba(15,23,42,0.14)'}
                     strokeWidth="1.35"
                   />
+                  <g transform="translate(308 215)">
+                    <rect width="16" height="18" rx="2" fill="#eef3fc" stroke="#1a4ad1" strokeWidth="1.3" />
+                    <path d="M4 5 H12 M4 9 H12" stroke="#1a4ad1" strokeWidth="1.3" />
+                    <rect x="4" y="12" width="4" height="3" fill="#0d703e" />
+                  </g>
                   <text
-                    x="389"
+                    x="334"
                     y="221"
-                    textAnchor="middle"
                     fill={activeFlow === 'audit' ? '#ffffff' : '#0b1320'}
                     fontSize="12.5"
                     fontWeight="700"
@@ -547,9 +551,8 @@ export function ArchitectureSection() {
                     Аудит-логи
                   </text>
                   <text
-                    x="389"
+                    x="334"
                     y="236"
-                    textAnchor="middle"
                     fill={activeFlow === 'audit' ? 'rgba(255,255,255,0.78)' : '#4f5d73'}
                     fontSize="10"
                     fontFamily="IBM Plex Sans, sans-serif"

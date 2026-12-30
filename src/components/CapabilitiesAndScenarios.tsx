@@ -221,11 +221,13 @@ function ScenarioGeometry({ idx }: { idx: number }) {
 }
 
 /**
- * На экранах уже lg и на тач-устройствах картинка проигрывается сама,
- * когда попадает в кадр, и сбрасывается, когда полностью уходит из него.
+ * Наведение (или появление в кадре на маленьком экране) запускает сцену.
+ * Начатый цикл всегда доигрывает до конца: остановка происходит только на стыке
+ * циклов, где картинка совпадает с исходной, поэтому рывка нет.
  */
 function ScenarioArt({ idx }: { idx: number }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const hovered = useRef(false);
   const [play, setPlay] = useState(false);
 
   useEffect(() => {
@@ -234,22 +236,50 @@ function ScenarioArt({ idx }: { idx: number }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const auto = window.matchMedia('(max-width: 1023px), (hover: none)');
+    // Первой карточке хватает плавных переходов по group-hover
+    const card = idx === 0 ? null : el.closest('article');
+    let seen = false;
+
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      hovered.current = true;
+      setPlay(true);
+    };
+    const leave = () => {
+      hovered.current = false;
+    };
+    card?.addEventListener('pointerenter', enter);
+    card?.addEventListener('pointerleave', leave);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) setPlay(false);
-        else if (entry.intersectionRatio >= 0.7) setPlay(auto.matches);
+        if (!entry.isIntersecting) {
+          seen = false;
+          setPlay(false);
+        } else if (entry.intersectionRatio >= 0.7 && !seen && auto.matches) {
+          seen = true;
+          setPlay(true);
+        }
       },
       { threshold: [0, 0.7] },
     );
-
     observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+
+    return () => {
+      observer.disconnect();
+      card?.removeEventListener('pointerenter', enter);
+      card?.removeEventListener('pointerleave', leave);
+    };
+  }, [idx]);
 
   return (
     <div
       ref={ref}
       data-play={play}
+      onAnimationIteration={(e) => {
+        // Мигающая точка LIVE живёт своей жизнью и цикл сцены не завершает
+        if (e.animationName !== 'sa-blink' && !hovered.current) setPlay(false);
+      }}
       className="group/art mt-auto pt-3 -mx-2 md:mt-0 md:pt-0 md:mx-0 md:w-[19rem] md:shrink-0 lg:mt-auto lg:pt-3 lg:-mx-2 lg:w-auto"
     >
       <ScenarioGeometry idx={idx} />
