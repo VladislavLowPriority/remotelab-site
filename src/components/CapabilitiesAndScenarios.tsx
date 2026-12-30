@@ -3,6 +3,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
@@ -16,6 +17,7 @@ import {
   CapTicketsIcon,
   CapVideoPtzIcon,
 } from './TechIcons';
+import './ScenarioArt.css';
 
 interface CapabilitiesAndScenariosProps {
   onJumpToArchitecture: () => void;
@@ -65,7 +67,10 @@ function getOffsetForIndex(index: number, m: CarouselMetrics): number {
   return Math.max(0, Math.min(m.maxOffset, raw));
 }
 
-/** Три разные сцены; движение только при наведении на карточку */
+/** Подключает элемент к анимации из ScenarioArt.css */
+const anim = (name: string, style?: CSSProperties) => ({ '--sa': name, ...style }) as CSSProperties;
+
+/** Три разные сцены; движутся при наведении или при появлении на маленьком экране */
 function ScenarioGeometry({ idx }: { idx: number }) {
   const svg = 'w-full h-[7.5rem] block overflow-visible';
   const move = 'transition-transform ease-out motion-reduce:transition-none';
@@ -110,50 +115,107 @@ function ScenarioGeometry({ idx }: { idx: number }) {
     );
   }
 
-  // 02: контроллер глазами PTZ-камеры, при наведении камера приближает
+  // 02: оператор приближает картинку кнопкой «+» и поворачивает камеру вверх
   if (idx === 1) {
+    const controllerA = (
+      <>
+        <path d="M80 38 H190 L198 46 V92 H88 L80 84 Z" />
+        <path d="M96 30 V38 M114 30 V38 M132 30 V38 M150 30 V38 M168 30 V38 M96 92 V100 M114 92 V100 M132 92 V100 M150 92 V100 M168 92 V100" />
+        <path d="M94 52 h9 v9 h-9 Z M110 52 h9 v9 h-9 Z" fill="#ffffff" stroke="none" />
+        <rect x="94" y="70" width="44" height="8" strokeOpacity="0.5" />
+        <path d="M150 66 H158 L163 56 L171 76 L176 66 H184" />
+      </>
+    );
+    const controllerB = (
+      <>
+        <path d="M84 36 H186 L194 44 V94 H92 L84 86 Z" />
+        <path d="M102 28 V36 M126 28 V36 M150 28 V36 M174 28 V36 M102 94 V102 M126 94 V102 M150 94 V102 M174 94 V102" />
+        <circle cx="114" cy="65" r="14" />
+        <path d="M114 65 L122 57" />
+        <path d="M142 52 h8 v8 h-8 Z M156 52 h8 v8 h-8 Z M170 52 h8 v8 h-8 Z" fill="#ffffff" stroke="none" />
+        <path d="M142 72 H180 M142 80 H166" strokeOpacity="0.5" />
+      </>
+    );
+    // Кнопка пульта и её «нажатое» состояние поверх
+    const key = (x: number, y: number, glyph: string, name: string) => (
+      <g>
+        <circle cx={x} cy={y} r="9" stroke="rgba(255, 255, 255, 0.4)" />
+        <path d={glyph} />
+        <g className="sa" style={anim(name)} opacity="0">
+          <circle cx={x} cy={y} r="8" fill="#ffffff" stroke="none" />
+          <path d={glyph} stroke="var(--accent)" />
+        </g>
+      </g>
+    );
+
     return (
       <svg viewBox="0 0 320 120" className={svg} fill="none" stroke="#ffffff" strokeWidth="1.75" aria-hidden="true">
+        <clipPath id="sa-feed">
+          <rect x="24" y="2" width="272" height="116" rx="8" />
+        </clipPath>
         <rect x="24" y="2" width="272" height="116" rx="8" fill="rgba(255, 255, 255, 0.1)" stroke="rgba(255, 255, 255, 0.4)" />
-        <g className={`${move} duration-700 group-hover:scale-[1.18] group-data-[play=true]/art:scale-[1.18] group-data-[play=true]/art:delay-300`} style={{ transformOrigin: '138px 64px' }}>
-          <path d="M80 38 H190 L198 46 V92 H88 L80 84 Z" />
-          <path d="M96 30 V38 M114 30 V38 M132 30 V38 M150 30 V38 M168 30 V38 M96 92 V100 M114 92 V100 M132 92 V100 M150 92 V100 M168 92 V100" />
-          <rect
-            x="94" y="52" width="9" height="9" fill="#ffffff" stroke="none"
-            className="opacity-30 transition-opacity delay-500 duration-200 group-hover:opacity-100 group-data-[play=true]/art:opacity-100 motion-reduce:transition-none"
-          />
-          <rect x="110" y="52" width="9" height="9" fill="#ffffff" stroke="none" />
-          <rect x="94" y="70" width="44" height="8" strokeOpacity="0.5" />
-          <path d="M150 66 H158 L163 56 L171 76 L176 66 H184" />
+        <g clipPath="url(#sa-feed)">
+          <g className="sa" style={anim('sa-zoom', { transformOrigin: '138px 64px' })}>
+            <g className="sa" style={anim('sa-pan')}>
+              {controllerA}
+              <g transform="translate(0 -120)">{controllerB}</g>
+              <g transform="translate(0 -240)">{controllerA}</g>
+            </g>
+          </g>
         </g>
-        <circle cx="40" cy="18" r="4" fill="#ffffff" stroke="none" />
+        <circle className="sa-blink" cx="40" cy="18" r="4" fill="#ffffff" stroke="none" />
         <text x="50" y="22" fontSize="11" fontWeight="700" fill="#ffffff" stroke="none">LIVE</text>
-        {/* Пульт поворота камеры */}
-        <circle cx="260" cy="82" r="22" stroke="rgba(255, 255, 255, 0.4)" />
-        <path d="M255 69 L260 65 L265 69 M255 95 L260 99 L265 95 M247 77 L243 82 L247 87 M273 77 L277 82 L273 87" />
+
+        {key(248, 30, 'M244 30 H252', 'sa-minus')}
+        {key(272, 30, 'M268 30 H276 M272 26 V34', 'sa-plus')}
+
+        <circle cx="260" cy="78" r="23" stroke="rgba(255, 255, 255, 0.4)" />
+        <path d="M255 66 L260 62 L265 66 M255 90 L260 94 L265 90 M248 73 L244 78 L248 83 M272 73 L276 78 L272 83" />
+        <g className="sa" style={anim('sa-up')} opacity="0">
+          <circle cx="260" cy="65" r="8" fill="#ffffff" stroke="none" />
+          <path d="M255 67 L260 63 L265 67" stroke="var(--accent)" />
+        </g>
       </svg>
     );
   }
 
-  // 03: гостевой пропуск, время которого заканчивается
+  // 03: пропуск: время тает, билет рвётся по перфорации и склеивается заново
+  const zig = 'L218 29 L226 40 L218 51 L226 62 L218 73 L226 84 L219 93 L222 102';
+  const seam = `M222 18 ${zig}`;
+  const rightEdge = 'M222 18 A8 8 0 0 0 230 10 H294 L304 20 V110 H230 A8 8 0 0 0 222 102';
+  const hinge = { transformOrigin: '222px 110px' };
+  const perforation = (
+    <path d={seam} stroke="var(--line-2)" strokeWidth="1.5" opacity="0" className="sa sa-fast" style={anim('sa-jag')} />
+  );
+
   return (
     <svg viewBox="0 0 320 120" className={svg} fill="none" aria-hidden="true">
-      <path
-        d="M16 10 H214 A8 8 0 0 0 230 10 H294 L304 20 V110 H230 A8 8 0 0 0 214 110 H16 Z"
-        fill="var(--panel-2)" stroke="var(--line-2)" strokeWidth="1.5"
+      <g className="sa sa-fast" style={anim('sa-tear-left', hinge)}>
+        <path d={`M16 10 H214 A8 8 0 0 0 222 18 ${zig} A8 8 0 0 0 214 110 H16 Z`} fill="var(--panel-2)" />
+        <path d="M222 102 A8 8 0 0 0 214 110 H16 V10 H214 A8 8 0 0 0 222 18" stroke="var(--line-2)" strokeWidth="1.5" />
+        {perforation}
+        <text x="34" y="35" fontSize="11" fill="var(--ink-4)">Гостевой пропуск</text>
+        <text x="34" y="59" fontSize="16" fontWeight="800" fill="var(--ink)">Одно устройство</text>
+        <rect x="34" y="73" width="170" height="6" rx="3" fill="var(--accent-soft)" />
+        <g className="sa sa-fast" style={anim('sa-drain', { transformBox: 'fill-box', transformOrigin: 'left', animationTimingFunction: 'linear' })}>
+          <rect x="34" y="73" width="170" height="6" rx="3" fill="var(--accent)" className="sa sa-fast" style={anim('sa-heat')} />
+        </g>
+        <text x="34" y="98" fontSize="11" fill="var(--ink-4)" className="sa sa-fast" style={anim('sa-open')}>остальная сеть не видна</text>
+        <text x="34" y="98" fontSize="11" fontWeight="700" fill="var(--bad)" opacity="0" className="sa sa-fast" style={anim('sa-closed')}>доступ закрыт</text>
+      </g>
+      <g className="sa sa-fast" style={anim('sa-tear-right', hinge)}>
+        <path d={`${rightEdge} L219 93 L226 84 L218 73 L226 62 L218 51 L226 40 L218 29 Z`} fill="var(--panel-2)" />
+        <path d={rightEdge} stroke="var(--line-2)" strokeWidth="1.5" />
+        {perforation}
+        <text x="263" y="50" textAnchor="middle" fontSize="11" fill="var(--ink-4)">до</text>
+        <text x="263" y="75" textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--accent)" className="sa sa-fast" style={anim('sa-heat')}>18:00</text>
+      </g>
+      <line
+        x1="222" y1="18" x2="222" y2="102"
+        stroke="var(--line-2)" strokeWidth="1.5" strokeDasharray="4 4"
+        className="sa sa-fast" style={anim('sa-straight')}
       />
-      <line x1="222" y1="24" x2="222" y2="96" stroke="var(--line-2)" strokeWidth="1.5" strokeDasharray="4 4" />
-      <text x="34" y="35" fontSize="11" fill="var(--ink-4)">Гостевой пропуск</text>
-      <text x="34" y="59" fontSize="16" fontWeight="800" fill="var(--ink)">Одно устройство</text>
-      <rect x="34" y="73" width="170" height="6" rx="3" fill="var(--accent-soft)" />
-      <rect
-        x="34" y="73" width="170" height="6" rx="3" fill="var(--accent)"
-        className={`${move} duration-[1600ms] scale-x-[0.7] group-hover:scale-x-[0.12] group-data-[play=true]/art:scale-x-[0.12] group-data-[play=true]/art:delay-300`}
-        style={{ transformBox: 'fill-box', transformOrigin: 'left' }}
-      />
-      <text x="34" y="98" fontSize="11" fill="var(--ink-4)">остальная сеть не видна</text>
-      <text x="263" y="50" textAnchor="middle" fontSize="11" fill="var(--ink-4)">до</text>
-      <text x="263" y="75" textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--accent)">18:00</text>
+      <path d="M222 18 V102" stroke="var(--accent)" strokeWidth="3" opacity="0" className="sa sa-fast" style={anim('sa-glue')} />
     </svg>
   );
 }

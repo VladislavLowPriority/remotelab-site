@@ -1,0 +1,56 @@
+/* Сценарные анимации: по кругу при наведении, один цикл при появлении в кадре */
+.sa {
+  animation-duration: 8s;
+  animation-timing-function: ease-in-out;
+}
+
+[data-play='true'] .sa { animation-name: var(--sa); }
+
+@media (hover: hover) {
+  article:hover .sa {
+    animation-name: var(--sa);
+    animation-iteration-count: infinite;
+  }
+}
+
+.sa-blink { animation: sa-blink 1.4s steps(1, end) infinite; }
+@keyframes sa-blink { 50% { opacity: 0.2; } }
+
+/* Камера: «+», зум, «вверх», новый контроллер, «−», снова «вверх» */
+@keyframes sa-zoom { 0%, 10% { transform: scale(1); } 22%, 60% { transform: scale(1.25); } 70%, 100% { transform: scale(1); } }
+@keyframes sa-pan { 0%, 36% { transform: translateY(0); } 50%, 78% { transform: translateY(120px); } 92%, 100% { transform: translateY(240px); } }
+@keyframes sa-plus { 0%, 7%, 16%, 100% { opacity: 0; } 9%, 13% { opacity: 1; } }
+@keyframes sa-minus { 0%, 56%, 66%, 100% { opacity: 0; } 58%, 63% { opacity: 1; } }
+@keyframes sa-up { 0%, 32%, 42%, 74%, 84%, 100% { opacity: 0; } 34%, 39%, 76%, 81% { opacity: 1; } }
+
+/* Пропуск: быстрее остальных; жёлтый при остатке 20%, красный при 5% */
+.sa-fast { animation-duration: 5s; }
+
+@keyframes sa-drain { 0% { transform: scaleX(1); } 30% { transform: scaleX(0.2); } 40% { transform: scaleX(0.05); } 46%, 72% { transform: scaleX(0.02); } 90%, 100% { transform: scaleX(1); } }
+@keyframes sa-heat { 0%, 29.9% { fill: var(--accent); } 30%, 39.9% { fill: #d98a00; } 40%, 74% { fill: var(--bad); } 80%, 100% { fill: var(--accent); } }
+@keyframes sa-tear-left {
+  0%, 46%, 52% { transform: none; }
+  49% { transform: rotate(0.8deg); }
+  59% { transform: translate(-9px, 3px) rotate(-5deg); }
+  70% { transform: translate(-8px, 4px) rotate(-4deg); }
+  79% { transform: translate(1px, 0) rotate(0.5deg); }
+  83%, 100% { transform: none; }
+}
+@keyframes sa-tear-right {
+  0%, 46%, 52% { transform: none; }
+  49% { transform: rotate(-1.2deg); }
+  59% { transform: translate(10px, 5px) rotate(12deg); }
+  70% { transform: translate(9px, 7px) rotate(10deg); }
+  79% { transform: translate(-1px, 0) rotate(-1deg); }
+  83%, 100% { transform: none; }
+}
+/* Ровная перфорация, пока билет цел; рваные края только во время разрыва */
+@keyframes sa-straight { 0%, 51.9% { opacity: 1; } 52%, 82.9% { opacity: 0; } 83%, 100% { opacity: 1; } }
+@keyframes sa-jag { 0%, 51.9% { opacity: 0; } 52%, 82.9% { opacity: 1; } 83%, 100% { opacity: 0; } }
+@keyframes sa-open { 0%, 52%, 80%, 100% { opacity: 1; } 56%, 76% { opacity: 0; } }
+@keyframes sa-closed { 0%, 52%, 80%, 100% { opacity: 0; } 57%, 76% { opacity: 1; } }
+@keyframes sa-glue { 0%, 80%, 94%, 100% { opacity: 0; } 84% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa, .sa-blink { animation: none !important; }
+}
