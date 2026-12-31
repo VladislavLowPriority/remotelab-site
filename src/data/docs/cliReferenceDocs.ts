@@ -6,7 +6,7 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
     title: 'Контракт CLI и коды возврата',
     groupTitle: 'Справочник CLI',
     summary:
-      'Единые правила работы консольных утилит rl-ctl и site-agent: контуры и режимы выполнения, формат JSON-ответов, передача секретов и таблица кодов возврата.',
+      'Единые правила работы консольных утилит rl-ctl и site-agent: режимы выполнения, профиль сессии 0600, формат JSON-конверта, защита секретов и таблица кодов возврата.',
     sections: [
       {
         id: 'modes',
@@ -14,59 +14,27 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
         blocks: [
           {
             type: 'table',
-            headers: ['Утилита', 'Режим / контур', 'Как работает'],
+            headers: ['Утилита', 'Режим', 'Как работает'],
             rows: [
               [
                 [{ code: 'rl-ctl' }],
                 [{ strong: 'Хост' }],
-                [
-                  'Команды ',
-                  { code: 'init' },
-                  ', ',
-                  { code: 'doctor' },
-                  ', ',
-                  { code: 'backup' },
-                  ', ',
-                  { code: 'restore' },
-                  ', ',
-                  { code: 'rekey' },
-                  ' работают с локальными файлами и SQLite даже при остановленном портале.',
-                ],
+                ['Команды ', { code: 'init' }, ', ', { code: 'apply' }, ', ', { code: 'doctor' }, ', ', { code: 'user reset-mfa' }, ', ', { code: 'backup' }, ', ', { code: 'restore' }, ', ', { code: 'rekey' }, ' работают локально с файлами и SQLite даже при остановленном портале.'],
               ],
               [
                 [{ code: 'rl-ctl' }],
                 [{ strong: 'API' }],
-                [
-                  'Остальные команды и ',
-                  { code: 'doctor --remote' },
-                  ' работают по HTTP(S) API живого ',
-                  { code: 'lab-portal' },
-                  '. Не следуют редиректам и игнорируют системные прокси.',
-                ],
+                ['Все управляющие команды и ', { code: 'doctor --remote' }, ' обращаются по HTTP(S) к живому ', { code: 'lab-portal' }, '. Системные прокси и авторедиректы отключены.'],
               ],
               [
                 [{ code: 'site-agent' }],
                 [{ strong: 'Live' }],
-                [
-                  'Шлюз запущен: CLI обращается к локальному управляющему API через ',
-                  { code: 'cli-control.json' },
-                  ' и ',
-                  { code: 'cli.token' },
-                  '. Изменения сразу применяются к туннелю и Core.',
-                ],
+                ['При запущенном агенте CLI работает через локальный API (', { code: 'cli-control.json' }, ' + ', { code: 'cli.token' }, ') — изменения применяются немедленно.'],
               ],
               [
                 [{ code: 'site-agent' }],
                 [{ strong: 'Offline' }],
-                [
-                  'Служба остановлена: правки пишутся напрямую в ',
-                  { code: 'agent.json' },
-                  '. При ошибке авторизации ',
-                  { code: 'cli.token' },
-                  ' утилита не откатывается в Offline (fail-closed, код ',
-                  { code: '3' },
-                  ').',
-                ],
+                ['Когда служба остановлена, правки пишутся в ', { code: 'agent.json' }, '. При ошибке ', { code: 'cli.token' }, ' отката в Offline нет (fail-closed, код ', { code: '3' }, ').'],
               ],
             ],
           },
@@ -79,50 +47,10 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
           {
             type: 'ul',
             items: [
-              [
-                { strong: 'Профиль сессии (' },
-                { code: '0600' },
-                { strong: '):' },
-                ' сохраняется в ',
-                { code: '~/.remotelab/ctl-session.json' },
-                ' (переопределяется ',
-                { code: 'RL_SESSION_FILE' },
-                ') и строго привязан к origin (scheme + host + port).',
-              ],
-              [
-                { strong: 'Безсессионный режим:' },
-                ' переменные окружения ',
-                { code: 'RL_URL' },
-                ', ',
-                { code: 'RL_TOKEN' },
-                ' или ',
-                { code: 'RL_BOOTSTRAP_TOKEN' },
-                ', ',
-                { code: 'RL_CA_CERT' },
-                ', ',
-                { code: 'RL_INSECURE_TLS=1' },
-                '.',
-              ],
-              [
-                { strong: 'Глобальные флаги:' },
-                ' ',
-                { code: '--url' },
-                ', ',
-                { code: '--ca-cert' },
-                ', ',
-                { code: '--insecure-tls' },
-                ', ',
-                { code: '--session-file' },
-                ', ',
-                { code: '--json' },
-                ' можно указывать как до подкоманды, так и после неё.',
-              ],
-              [
-                { strong: 'Массовый ввод:' },
-                ' сложные команды поддерживают ',
-                { code: '--from-json <path|->' },
-                ' (лимит stdin — 256 КБ); флаги CLI переопределяют поля из JSON.',
-              ],
+              [{ strong: 'Профиль сессии (0600):' }, ' хранится в файле с правами только для владельца (на Linux отказ при правах шире ', { code: '0600' }, ' или при symlink) и строго изолирован по origin (', { code: 'scheme + host + port' }, ').'],
+              [{ strong: 'Защита TLS:' }, ' флаг ', { code: '--insecure-tls' }, ' никогда не сохраняется в профиль сессии. Незашифрованный ', { code: 'http://' }, ' разрешён только для loopback.'],
+              [{ strong: 'Глобальные флаги:' }, ' ', { code: '--url' }, ', ', { code: '--ca-cert' }, ', ', { code: '--insecure-tls' }, ', ', { code: '--session-file' }, ', ', { code: '--json' }, '.'],
+              [{ strong: 'Экспорт файлов:' }, ' команды ', { code: 'export' }, ' пишут CSV атомарно с правами ', { code: '0600' }, ' и отказываются перезаписывать symlink или каталог.'],
             ],
           },
         ],
@@ -134,8 +62,8 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
           {
             type: 'code',
             language: 'json',
-            title: 'Успешный ответ API-команд и формат ошибки (--json)',
-            code: `// Успех (управляющие команды API и site-agent)
+            title: 'Конверт успешного ответа и ошибки (--json)',
+            code: `// Успех (API-команды rl-ctl и site-agent)
 {
   "ok": true,
   "data": { "mode": "live", "connected": true }
@@ -151,27 +79,6 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
   }
 }`,
           },
-          {
-            type: 'callout',
-            tone: 'info',
-            content: [
-              'Хостовые команды ',
-              { code: 'rl-ctl' },
-              ' (',
-              { code: 'init' },
-              ', ',
-              { code: 'doctor' },
-              ', ',
-              { code: 'backup' },
-              ', ',
-              { code: 'restore' },
-              ', ',
-              { code: 'rekey' },
-              ') возвращают поля на верхнем уровне вместе с ',
-              { code: '"ok": true' },
-              ' для совместимости со скриптами развёртывания.',
-            ],
-          },
         ],
       },
       {
@@ -183,10 +90,10 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             headers: ['Код', 'Значение', 'Когда возвращается'],
             rows: [
               [[{ code: '0' }], ['Успех'], ['Операция выполнена или целевое состояние уже достигнуто.']],
-              [[{ code: '2' }], ['Ошибка ввода'], ['Неверные флаги, битый JSON, невалидный параметр, не указан ', { code: '--yes' }, '.']],
-              [[{ code: '3' }], ['Ошибка доступа'], ['Нет авторизации, неверный токен, небезопасные права файла сессии или ', { code: 'cli.token' }, '.']],
-              [[{ code: '4' }], ['Не найдено / конфликт'], ['Объект не найден либо конфликт состояния (например, шлюз уже привязан).']],
-              [[{ code: '5' }], ['Ошибка среды / сети'], ['Таймаут ', { code: 'wait' }, ', недоступен сервис/устройство, провал ', { code: 'doctor' }, ' или ', { code: 'probe' }, '.']],
+              [[{ code: '2' }], ['Ошибка ввода'], ['Неверные флаги, битый JSON, невалидный ID, нет ', { code: '--yes' }, ', попытка записи в symlink.']],
+              [[{ code: '3' }], ['Ошибка доступа'], ['Нет авторизации, неверный пароль, требуется ', { code: '--totp-code' }, ', небезопасный файл сессии.']],
+              [[{ code: '4' }], ['Не найдено / конфликт'], ['Объект не найден или конфликт (например, удаление последнего суперадмина).']],
+              [[{ code: '5' }], ['Ошибка среды / сети'], ['Таймаут ', { code: 'wait' }, ', сбой связи, провал ', { code: 'doctor' }, ' или ', { code: 'probe' }, '.']],
             ],
           },
         ],
@@ -198,19 +105,19 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
           {
             type: 'p',
             content: [
-              'Ни одна команда не принимает пароли, коды привязки или токены в открытых аргументах командной строки. Используйте флаги ',
+              'Ни одна команда не принимает пароли, коды привязки или OIDC-секреты в аргументах командной строки. Передавайте их только через ',
+              { code: '--password-stdin' },
+              ', ',
+              { code: '--oidc-client-secret-stdin' },
+              ', ',
               { code: '--bootstrap-token-stdin' },
               ', ',
               { code: '--token-stdin' },
               ', ',
-              { code: '--service-password-stdin' },
-              ', ',
               { code: '--code-stdin' },
-              ', ',
-              { code: '--password-stdin' },
-              ', ',
+              ' или ',
               { code: '--file' },
-              ' или переменные окружения.',
+              '.',
             ],
           },
         ],
@@ -222,15 +129,21 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
     title: 'Справочник rl-ctl',
     groupTitle: 'Справочник CLI',
     summary:
-      'Справочник команд серверной утилиты rl-ctl: хостовые операции, вход и лицензия, управление Edge-шлюзами, стендами, целями, камерами, ролями и расписанием.',
+      'Полный актуальный справочник серверной утилиты rl-ctl: хостовые операции, локальный вход с 2FA, настройки Trakt и политик сессий, IAM Core (users / iam roles / iam targets), контроль сессий Trakt, единый аудит, лицензии и шлюзы.',
     intro: [
       {
         type: 'callout',
         tone: 'tip',
         content: [
-          'Контракт ',
-          { code: '--json' },
-          ', глобальные флаги и коды возврата вынесены в ',
+          'Все деструктивные операции (',
+          { code: 'delete' },
+          ', ',
+          { code: 'revoke' },
+          ', ',
+          { code: 'remove' },
+          ') требуют явного флага ',
+          { code: '--yes' },
+          '. Контракт и коды возврата — в разделе ',
           { link: { label: 'Контракт CLI и коды возврата', pageId: 'cli-conventions' } },
           '.',
         ],
@@ -245,106 +158,77 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Команда', 'Синтаксис', 'Назначение'],
             rows: [
-              [
-                [{ code: 'init' }],
-                [{ code: 'rl-ctl init [--env-file .env] [--portal-url <url>] [--docker-bridge | --host-network] [--generate-tls-dir <dir>] [--non-interactive] [--json]' }],
-                ['Создаёт ', { code: '.env' }, ', ', { code: 'remotelab.yaml' }, ', ', { code: 'LAB_SECRET_KEY' }, ', ', { code: 'bootstrap.token' }, ', конфиги MediaMTX/Nginx и опциональный TLS.'],
-              ],
-              [
-                [{ code: 'doctor' }],
-                [{ code: 'rl-ctl doctor [--env-file .env] [--remote] [--json]' }],
-                ['Проверяет права файлов, SQLite (WAL), ключи и (с ', { code: '--remote' }, ') живой API и Edge-шлюзы.'],
-              ],
-              [
-                [{ code: 'backup' }],
-                [{ code: 'rl-ctl backup --output <file> [--env-file .env] [--db <path>] [--tls-dir <dir>] [--json]' }],
-                ['Создаёт зашифрованную WAL-безопасную копию SQLite (и TLS при ', { code: '--tls-dir' }, ').'],
-              ],
-              [
-                [{ code: 'restore' }],
-                [{ code: 'rl-ctl restore --input <file> [--env-file .env] [--db <path>] [--tls-dir <dir>] [--force] [--json]' }],
-                ['Проверяет ', { code: 'integrity_check' }, ' и атомарно восстанавливает БД и сертификаты.'],
-              ],
-              [
-                [{ code: 'rekey' }],
-                [{ code: 'rl-ctl rekey [--env-file .env] [--db <path>] [--json]' }],
-                ['Перешифровывает поля SQLite с ', { code: 'LAB_SECRET_KEY_OLD' }, ' на ', { code: 'LAB_SECRET_KEY' }, '.'],
-              ],
-              [
-                [{ code: 'docs-gen' }],
-                [{ code: 'rl-ctl docs-gen [--out docs] [--check] [--json]' }],
-                ['Проверяет или обновляет блоки ', { code: 'AUTO-CLI-SPEC' }, ' по спецификации CLI в коде.'],
-              ],
+              [[{ code: 'init' }], [{ code: 'rl-ctl init [--topology single|split-gate|split-core] [--auth-mode ...] [--tunnel-mode trakt_wss] [--superadmin-login ...] [--superadmin-password-stdin] [--json]' }], ['Генерация ', { code: '.env' }, ', конфигов MediaMTX/Nginx/Caddy, ключа шифрования и первого суперадмина.']],
+              [[{ code: 'apply' }], [{ code: 'rl-ctl apply [--env-file .env] [--config-file ...] [--json]' }], ['Идемпотентное применение YAML-конфигурации с сохранением всех секретов.']],
+              [[{ code: 'doctor' }], [{ code: 'rl-ctl doctor [--env-file .env] [--remote] [--json]' }], ['Проверка файлов, прав, SQLite (WAL), ключей, а с ', { code: '--remote' }, ' — живого API и шлюзов.']],
+              [[{ code: 'user reset-mfa' }], [{ code: 'rl-ctl user reset-mfa <login> [--env-file .env] [--json]' }], ['Аварийный сброс 2FA (TOTP) в SQLite с отзывом всех сессий пользователя.']],
+              [[{ code: 'backup' }], [{ code: 'rl-ctl backup --output <file> [--tls-dir <dir>] [--json]' }], ['Зашифрованная WAL-безопасная резервная копия SQLite и TLS.']],
+              [[{ code: 'restore' }], [{ code: 'rl-ctl restore --input <file> [--tls-dir <dir>] [--force] [--json]' }], ['Проверка целостности и атомарное восстановление БД и TLS.']],
+              [[{ code: 'rekey' }], [{ code: 'rl-ctl rekey [--env-file .env] [--db <path>] [--json]' }], ['Перешифрование секретов SQLite на новый ', { code: 'LAB_SECRET_KEY' }, '.']],
+              [[{ code: 'docs-gen' }], [{ code: 'rl-ctl docs-gen [--out docs] [--check] [--json]' }], ['Генерация и проверка актуальности справочных блоков CLI в репозитории.']],
             ],
-          },
-          {
-            type: 'code',
-            language: 'bash',
-            title: 'Пример ответа rl-ctl doctor --remote --json',
-            code: `rl-ctl doctor --env-file ./runtime/.env --remote --json`,
-          },
-          {
-            type: 'code',
-            language: 'json',
-            code: `{
-  "ok": true,
-  "checks": [
-    { "name": "secret_key", "ok": true, "severity": "info", "detail": "задан (44 симв.)" },
-    { "name": "database", "ok": true, "severity": "info", "detail": "SQLite WAL OK" },
-    { "name": "remote_healthz", "ok": true, "severity": "info", "detail": "портал отвечает (ok=true)" }
-  ]
-}`,
           },
         ],
       },
       {
         id: 'auth-setup-cmds',
-        title: 'Авторизация, настройка и лицензия',
+        title: 'Вход, настройки HUB и лицензия',
         blocks: [
           {
             type: 'table',
             headers: ['Команда', 'Синтаксис', 'Назначение'],
             rows: [
-              [
-                [{ code: 'auth login' }],
-                [{ code: 'rl-ctl auth login --url <url> (--bootstrap-token-stdin | --token-stdin) [--ca-cert <pem>] [--json]' }],
-                ['Вход по Bootstrap-токену или токену Boundary (', { code: 'at_...' }, ') с сохранением cookie (', { code: '0600' }, ').'],
-              ],
-              [
-                [{ code: 'auth whoami' }],
-                [{ code: 'rl-ctl auth whoami [--json]' }],
-                ['Показывает активную сессию CLI и права пользователя.'],
-              ],
-              [
-                [{ code: 'auth logout' }],
-                [{ code: 'rl-ctl auth logout [--revoke-boundary-token] [--json]' }],
-                ['Завершает сессию на сервере и удаляет локальный файл сессии.'],
-              ],
-              [
-                [{ code: 'setup show' }],
-                [{ code: 'rl-ctl setup show [--json]' }],
-                ['Показывает текущие настройки интеграций без раскрытия служебного пароля.'],
-              ],
-              [
-                [{ code: 'setup set' }],
-                [{ code: 'rl-ctl setup set [--portal-url ...] [--boundary-url ...] [--org-id ...] [--service-password-stdin] [--from-json <path|->] [--json]' }],
-                ['Частично или через JSON обновляет системные параметры HUB.'],
-              ],
-              [
-                [{ code: 'setup check' }],
-                [{ code: 'rl-ctl setup check [--json]' }],
-                ['Проверяет связь ', { code: 'lab-portal' }, ' с БД, лицензией, ', { code: 'edge-hub' }, ', MediaMTX, OIDC и Boundary.'],
-              ],
-              [
-                [{ code: 'license show' }],
-                [{ code: 'rl-ctl license show [--json]' }],
-                ['Состояние лицензии Ed25519 и текущие счётчики площадок и стендов.'],
-              ],
-              [
-                [{ code: 'license apply' }],
-                [{ code: 'rl-ctl license apply (--file <path> | --stdin) [--json]' }],
-                ['Активирует подписанный ключ ', { code: '.lic' }, ' и синхронизирует его с ', { code: 'edge-hub' }, '.'],
-              ],
+              [[{ code: 'auth login' }], [{ code: 'rl-ctl auth login --url <url> (--login <user> --password-stdin [--totp-code <code>] | --bootstrap-token-stdin | --token-stdin) [--json]' }], ['Вход локально (с 2FA), по bootstrap-токену или внешнему токену; сохраняет сессию ', { code: '0600' }, '.']],
+              [[{ code: 'auth whoami' }], [{ code: 'rl-ctl auth whoami [--json]' }], ['Текущий пользователь, права и список доступных стендов.']],
+              [[{ code: 'auth logout' }], [{ code: 'rl-ctl auth logout [--json]' }], ['Завершение сессии на сервере и удаление локального файла сессии.']],
+              [[{ code: 'setup show' }], [{ code: 'rl-ctl setup show [--json]' }], ['Текущий режим входа/туннеля, WSS-адрес, политики сессий и статус интеграций без секретов.']],
+              [[{ code: 'setup set' }], [{ code: 'rl-ctl setup set [--auth-mode ...] [--broker-wss-url ...] [--web-admin-access public|trakt_only] [--trakt-pin-client-ip true|false] [--trakt-default-ticket-ttl 300..14400] [--session-hours ...] [--idle-minutes ...] [--oidc-client-secret-stdin] [--json]' }], ['Обновление настроек HUB, OIDC и политик безопасности Trakt.']],
+              [[{ code: 'setup check' }], [{ code: 'rl-ctl setup check [--json]' }], ['Живая проверка БД, лицензии, ', { code: 'trakt-signer' }, ', ', { code: 'edge-hub' }, ', MediaMTX и OIDC.']],
+              [[{ code: 'license show' }], [{ code: 'rl-ctl license show [--json]' }], ['Статус лицензии Ed25519, срок действия и счётчики площадок и стендов.']],
+              [[{ code: 'license apply' }], [{ code: 'rl-ctl license apply (--file <path> | --stdin) [--json]' }], ['Активация лицензии ', { code: '.lic' }, ' и синхронизация с ', { code: 'edge-hub' }, '.']],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'iam-cmds',
+        title: 'Пользователи, роли и цели IAM Core',
+        blocks: [
+          {
+            type: 'table',
+            headers: ['Команда', 'Синтаксис', 'Назначение'],
+            rows: [
+              [[{ code: 'users list' }], [{ code: 'rl-ctl users list [--source all|local|oidc] [--json]' }], ['Список учётных записей с фильтром источника.']],
+              [[{ code: 'users create' }], [{ code: 'rl-ctl users create --login <l> --name <n> [--email ...] [--super-admin] [--password-stdin] [--json]' }], ['Создаёт локального пользователя (без пароля автоматически выпускает приглашение на 1 ч).']],
+              [[{ code: 'users update' }], [{ code: 'rl-ctl users update <usr_...> [--name ...] [--email ...] [--super-admin true|false] [--disabled true|false] [--json]' }], ['Обновляет профиль, блокирует или меняет роль суперадмина.']],
+              [[{ code: 'users invite' }], [{ code: 'rl-ctl users invite <usr_...> [--json]' }], ['Выпускает новое одноразовое приглашение для локального пользователя.']],
+              [[{ code: 'users delete' }], [{ code: 'rl-ctl users delete <usr_...> --yes [--json]' }], ['Удаляет пользователя и отзывает его сессии (последнего суперадмина удалить нельзя).']],
+              [[{ code: 'iam roles list' }], [{ code: 'rl-ctl iam roles list [--stand <id>] [--json]' }], ['Список нативных ролей IAM, групп SSO, участников и грантов.']],
+              [[{ code: 'iam roles create' }], [{ code: 'rl-ctl iam roles create --name <n> [--stand <id>] [--claims g1,g2] [--portal-admin] [--grants tgt=connect] [--members usr_...] [--json]' }], ['Создаёт нативную роль IAM (прямой грант на ', { code: 'tgt_hub_admin' }, ' запрещён).']],
+              [[{ code: 'iam roles update' }], [{ code: 'rl-ctl iam roles update <rol_...> [--name ...] [--claims ...] [--portal-admin true|false] [--grants ...] [--members ...] [--json]' }], ['Обновляет параметры, SSO-группы и права роли IAM.']],
+              [[{ code: 'iam roles members' }], [{ code: 'rl-ctl iam roles members <rol_...> [--add u1,u2] [--remove u3] [--set u1,u2] [--json]' }], ['Управляет ручным составом участников роли IAM.']],
+              [[{ code: 'iam roles delete' }], [{ code: 'rl-ctl iam roles delete <rol_...> --yes [--json]' }], ['Удаляет нативную роль IAM.']],
+              [[{ code: 'iam targets list' }], [{ code: 'rl-ctl iam targets list [--stand <id>] [--include-system] [--json]' }], ['Список целей IAM (с системным ', { code: 'tgt_hub_admin' }, ' при ', { code: '--include-system' }, ').']],
+              [[{ code: 'iam targets create' }], [{ code: 'rl-ctl iam targets create --stand <id> --name <slug> --label <title> [--kind ...] [--agent-id ...] [--edge-target-id ...] [--exclusive true|false] [--json]' }], ['Публикует цель доступа в стенде HUB.']],
+              [[{ code: 'iam targets update' }], [{ code: 'rl-ctl iam targets update <tgt_...> [--label ...] [--address ...] [--port ...] [--exclusive ...] [--max-conns ...] [--json]' }], ['Обновляет параметры цели доступа (кроме ', { code: 'tgt_hub_admin' }, ').']],
+              [[{ code: 'iam targets delete' }], [{ code: 'rl-ctl iam targets delete <tgt_...> --yes [--json]' }], ['Удаляет цель доступа IAM.']],
+            ],
+          },
+        ],
+      },
+      {
+        id: 'trakt-audit-cmds',
+        title: 'Сессии Trakt и единый журнал аудита',
+        blocks: [
+          {
+            type: 'table',
+            headers: ['Команда', 'Синтаксис', 'Назначение'],
+            rows: [
+              [[{ code: 'trakt sessions list' }], [{ code: 'rl-ctl trakt sessions list [--status active|terminated|all] [--query <text>] [--limit 200] [--json]' }], ['Активные и завершённые туннельные сессии Trakt (просроченные исключаются из ', { code: 'active' }, ').']],
+              [[{ code: 'trakt sessions revoke' }], [{ code: 'rl-ctl trakt sessions revoke <ses_...> --yes [--json]' }], ['Немедленно разрывает сессию на Gate, Connector и RL EDGE.']],
+              [[{ code: 'trakt sessions export' }], [{ code: 'rl-ctl trakt sessions export [--status all|active|terminated] [--query <text>] [--output <path|->] [--json]' }], ['Выгрузка истории сессий Trakt в CSV (14 колонок, ', { code: '0600' }, ').']],
+              [[{ code: 'audit list' }], [{ code: 'rl-ctl audit list [--scope all|global|<stand>] [--query <text>] [--actor <name>] [--days <n>] [--since <d>] [--until <d>] [--json]' }], ['Единый журнал событий HUB с поддержкой кириллицы и часовых поясов.']],
+              [[{ code: 'audit export' }], [{ code: 'rl-ctl audit export [--scope ...] [--query ...] [--days <n>] [--output <path|->] [--json]' }], ['Выгрузка единого журнала в CSV (UTF-8 BOM, ', { code: ';' }, ', защита от формул).']],
             ],
           },
         ],
@@ -357,128 +241,28 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Команда', 'Синтаксис', 'Назначение'],
             rows: [
-              [
-                [{ code: 'edge enroll-create' }],
-                [{ code: 'rl-ctl edge enroll-create --site <slug> [--label <title>] [--ttl-minutes 30] [--json]' }],
-                ['Выпускает одноразовый код привязки (', { code: 'code' }, ', ', { code: 'portalUrl' }, ', ', { code: 'hubUrl' }, ').'],
-              ],
-              [
-                [{ code: 'edge list' }],
-                [{ code: 'rl-ctl edge list [--json]' }],
-                ['Показывает все зарегистрированные шлюзы, статус ', { code: 'online' }, ', цели и камеры.'],
-              ],
-              [
-                [{ code: 'edge wait' }],
-                [{ code: 'rl-ctl edge wait <site-or-agent-id> [--timeout 30s] [--json]' }],
-                ['Ждёт выхода шлюза в статус ', { code: 'online' }, '.'],
-              ],
-              [
-                [{ code: 'edge discover' }],
-                [{ code: 'rl-ctl edge discover <agent-id> [--json]' }],
-                ['Запускает удалённый ONVIF-поиск камер через указанный шлюз.'],
-              ],
-              [
-                [{ code: 'edge sync' }],
-                [{ code: 'rl-ctl edge sync <stand-id> (--agent <id> | --site <slug>) [--from-json <path|->] [--json]' }],
-                ['Синхронизирует проброшенные порты ', { code: 'edge-hub' }, ' с проектом стенда в Boundary.'],
-              ],
-              [
-                [{ code: 'edge ptz ready' }],
-                [{ code: 'rl-ctl edge ptz ready <agent-id> <camera-id> [--json]' }],
-                ['Проверяет готовность PTZ-привода камеры на удалённом шлюзе.'],
-              ],
-              [
-                [{ code: 'edge ptz nudge' }],
-                [{ code: 'rl-ctl edge ptz nudge <agent-id> <camera-id> [--pan 0] [--tilt 0] [--duration-ms 300] [--json]' }],
-                ['Импульс поворота камеры (', { code: 'pan/tilt: -1..1' }, ', ', { code: '50..5000 ms' }, ').'],
-              ],
-              [
-                [{ code: 'edge revoke' }],
-                [{ code: 'rl-ctl edge revoke <agent-id> --yes [--json]' }],
-                ['Отзывает ключ шлюза, останавливает его видеопотоки и разрывает туннель.'],
-              ],
+              [[{ code: 'edge enroll-create' }], [{ code: 'rl-ctl edge enroll-create --site <slug> [--label <title>] [--ttl-minutes 30] [--json]' }], ['Выпускает одноразовый код привязки для новой площадки.']],
+              [[{ code: 'edge list' }], [{ code: 'rl-ctl edge list [--json]' }], ['Список шлюзов, статус ', { code: 'online' }, ', цели и камеры.']],
+              [[{ code: 'edge wait' }], [{ code: 'rl-ctl edge wait <site-or-agent-id> [--timeout 30s] [--json]' }], ['Ожидание выхода площадки в онлайн.']],
+              [[{ code: 'edge discover' }], [{ code: 'rl-ctl edge discover <agent-id> [--json]' }], ['Удалённый ONVIF-поиск камер через подключённый шлюз.']],
+              [[{ code: 'edge ptz ready / nudge' }], [{ code: 'rl-ctl edge ptz (ready|nudge) <agent-id> <cam-id> [--pan 0] [--tilt 0] [--duration-ms 300]' }], ['Проверка готовности и поворот PTZ-камеры.']],
+              [[{ code: 'edge revoke' }], [{ code: 'rl-ctl edge revoke <agent-id> --yes [--json]' }], ['Отзывает ключ шлюза, гасит видео и разрывает туннель.']],
             ],
-          },
-          {
-            type: 'code',
-            language: 'bash',
-            title: 'Пример синхронизации целей шлюза со стендом',
-            code: `rl-ctl edge sync stand-01 --site site-01 --json`,
-          },
-          {
-            type: 'code',
-            language: 'json',
-            code: `{
-  "ok": true,
-  "data": {
-    "stand": "stand-01",
-    "agentId": "site-01-a1b2c3d4",
-    "created": [{ "id": "ttcp_abc", "edgeTargetId": "plc-1", "port": 21001 }],
-    "updated": []
-  }
-}`,
           },
         ],
       },
       {
         id: 'stands-cmds',
-        title: 'Стенды, цели, камеры, роли и расписание',
+        title: 'Стенды, камеры, расписание и веб-сессии',
         blocks: [
           {
             type: 'table',
-            headers: ['Группа', 'Подкоманды', 'Ключевые флаги'],
+            headers: ['Группа', 'Подкоманды', 'Назначение'],
             rows: [
-              [
-                [{ code: 'stands' }],
-                [{ code: 'list' }, ', ', { code: 'show' }, ', ', { code: 'create' }, ', ', { code: 'link' }, ', ', { code: 'update' }, ', ', { code: 'delete' }, ', ', { code: 'lockdown' }, ', ', { code: 'unlock' }, ', ', { code: 'history' }],
-                [{ code: '--id' }, ', ', { code: '--project' }, ', ', { code: '--name' }, ', ', { code: '--minutes' }, ', ', { code: '--days' }, ', ', { code: '--yes' }],
-              ],
-              [
-                [{ code: 'targets' }],
-                [{ code: 'list' }, ', ', { code: 'set' }, ', ', { code: 'remove' }, ', ', { code: 'probe' }],
-                [{ code: '--name' }, ', ', { code: '--address' }, ', ', { code: '--port' }, ', ', { code: '--kind' }, ', ', { code: '--app' }, ', ', { code: '--exclusive' }, ', ', { code: '--edge-agent' }],
-              ],
-              [
-                [{ code: 'cameras' }],
-                [{ code: 'list' }, ', ', { code: 'set' }, ', ', { code: 'remove' }, ', ', { code: 'check' }, ', ', { code: 'scan' }],
-                [{ code: '--mode pull|push' }, ', ', { code: '--agent-id' }, ', ', { code: '--agent-camera' }, ', ', { code: '--has-ptz' }, ', ', { code: '--range' }, ', ', { code: '--wait' }],
-              ],
-              [
-                [{ code: 'roles' }],
-                [{ code: 'list' }, ', ', { code: 'create' }, ', ', { code: 'update' }, ', ', { code: 'members' }, ', ', { code: 'delete' }],
-                [{ code: '--stand | --admin' }, ', ', { code: '--role' }, ', ', { code: '--access tid=connect' }, ', ', { code: '--add' }, ', ', { code: '--remove' }],
-              ],
-              [
-                [{ code: 'schedule' }],
-                [{ code: 'show' }, ', ', { code: 'set' }, ', ', { code: 'clear' }, ', ', { code: 'override' }],
-                [{ code: '--window days/HH:MM-HH:MM' }, ', ', { code: '--mode open|closed|auto' }, ', ', { code: '--minutes' }],
-              ],
-              [
-                [{ code: 'sessions' }],
-                [{ code: 'list' }, ', ', { code: 'revoke' }],
-                [{ code: '<sid-64-hex>' }, ', ', { code: '--yes' }],
-              ],
-            ],
-          },
-          {
-            type: 'callout',
-            tone: 'info',
-            content: [
-              'По умолчанию все деструктивные операции (',
-              { code: 'edge revoke' },
-              ', ',
-              { code: 'stands delete' },
-              ', ',
-              { code: 'targets remove' },
-              ', ',
-              { code: 'cameras remove' },
-              ', ',
-              { code: 'roles delete' },
-              ', ',
-              { code: 'sessions revoke' },
-              ') требуют явного флага ',
-              { code: '--yes' },
-              '.',
+              [[{ code: 'stands' }], [{ code: 'list, show, create, link, update, delete, lockdown, unlock, history' }], ['Управление жизненным циклом стендов, блокировками и историей.']],
+              [[{ code: 'cameras' }], [{ code: 'list, set, remove, check, scan' }], ['Привязка ', { code: 'push / pull' }, ' камер, проверка H.264 и сканирование.']],
+              [[{ code: 'schedule' }], [{ code: 'show, set, clear, override' }], ['Окна доступа и временные ручные переопределения.']],
+              [[{ code: 'sessions' }], [{ code: 'list, revoke' }], ['Просмотр и завершение активных браузерных сессий веб-пульта.']],
             ],
           },
         ],
@@ -490,24 +274,7 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
     title: 'Справочник site-agent',
     groupTitle: 'Справочник CLI',
     summary:
-      'Справочник команд шлюза площадки RL EDGE (site-agent): состояние и привязка, политика доступа и окна, управление белым списком целей и камер, сеть и аудит.',
-    intro: [
-      {
-        type: 'callout',
-        tone: 'tip',
-        content: [
-          'Все команды ',
-          { code: 'site-agent' },
-          ' (кроме ',
-          { code: 'wait' },
-          ') поддерживают режимы ',
-          { code: 'Live + Offline' },
-          '. Правила работы режимов и коды возврата — в разделе ',
-          { link: { label: 'Контракт CLI и коды возврата', pageId: 'cli-conventions' } },
-          '.',
-        ],
-      },
-    ],
+      'Справочник команд шлюза площадки RL EDGE (site-agent): состояние и привязка, политика доступа и локальный WebUI, белый список целей и камер, сетевые интерфейсы и локальный аудит.',
     sections: [
       {
         id: 'edge-lifecycle-cmds',
@@ -517,57 +284,12 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Команда', 'Синтаксис', 'Назначение'],
             rows: [
-              [
-                [{ code: 'status' }],
-                [{ code: 'site-agent status [--json]' }],
-                ['Показывает режим (', { code: 'live' }, '/', { code: 'offline' }, '), привязку, туннель, число целей, камер и активных потоков.'],
-              ],
-              [
-                [{ code: 'wait' }],
-                [{ code: 'site-agent wait [--connected] [--timeout 30s] [--json]' }],
-                ['Только ', { code: 'Live' }, ': ждёт установления туннеля к ', { code: 'edge-hub' }, '.'],
-              ],
-              [
-                [{ code: 'doctor' }],
-                [{ code: 'site-agent doctor [--probe-devices] [--json]' }],
-                ['Проверяет ', { code: 'agent.json' }, ', права ', { code: '0600' }, ', ключ Ed25519, ', { code: 'ca.pem' }, ', туннель и опционально все устройства.'],
-              ],
-              [
-                [{ code: 'enroll' }],
-                [{ code: 'site-agent enroll --portal <url> --hub <wss> --site <slug> [--code-stdin] [--ca-cert <pem>] [--json]' }],
-                ['Создаёт ключ Ed25519, привязывает шлюз к HUB и в Live сразу поднимает туннель.'],
-              ],
-              [
-                [{ code: 'unenroll' }],
-                [{ code: 'site-agent unenroll --yes [--json]' }],
-                ['Разрывает туннель, очищает привязку, удаляет ', { code: 'agent.key' }, ' и локальный ', { code: 'ca.pem' }, '.'],
-              ],
-              [
-                [{ code: 'docs-gen' }],
-                [{ code: 'site-agent docs-gen [--out docs] [--check] [--json]' }],
-                ['Проверяет соответствие блоков ', { code: 'AUTO-CLI-SPEC' }, ' реестру команд в коде.'],
-              ],
+              [[{ code: 'status' }], [{ code: 'site-agent status [--json]' }], ['Режим (', { code: 'live/offline' }, '), привязка, туннель, цели, камеры и активные потоки.']],
+              [[{ code: 'wait' }], [{ code: 'site-agent wait [--connected] [--timeout 30s] [--json]' }], ['Ожидание установления исходящего туннеля к Trakt Gate.']],
+              [[{ code: 'doctor' }], [{ code: 'site-agent doctor [--probe-devices] [--json]' }], ['Проверка ', { code: 'agent.json' }, ', прав ', { code: '0600' }, ', ключей, туннеля и устройств.']],
+              [[{ code: 'enroll' }], [{ code: 'site-agent enroll --portal <url> --hub <wss> --site <slug> --code-stdin [--ca-cert <pem>] [--json]' }], ['Генерация ключа Ed25519, привязка и запуск туннеля.']],
+              [[{ code: 'unenroll' }], [{ code: 'site-agent unenroll --yes [--json]' }], ['Разрыв туннеля и удаление ', { code: 'agent.key' }, ' / ', { code: 'ca.pem' }, '.']],
             ],
-          },
-          {
-            type: 'code',
-            language: 'json',
-            title: 'Пример вывода site-agent status --json',
-            code: `{
-  "ok": true,
-  "data": {
-    "mode": "live",
-    "version": "2.0.0",
-    "enrolled": true,
-    "site": "site-01",
-    "agentId": "site-01-a1b2c3d4",
-    "remoteEnabled": true,
-    "inWindow": true,
-    "targetsCount": 1,
-    "camerasCount": 1,
-    "activeStreams": 0
-  }
-}`,
           },
         ],
       },
@@ -579,36 +301,10 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Команда', 'Синтаксис', 'Назначение'],
             rows: [
-              [
-                [{ code: 'policy show' }],
-                [{ code: 'site-agent policy show [--json]' }],
-                ['Показывает флаг ', { code: 'enabled' }, ', признак ', { code: 'inWindow' }, ' и текущие окна доступа.'],
-              ],
-              [
-                [{ code: 'policy enable' }],
-                [{ code: 'site-agent policy enable [--json]' }],
-                ['Разрешает удалённый доступ к целям и камерам площадки (с учётом окон).'],
-              ],
-              [
-                [{ code: 'policy disable' }],
-                [{ code: 'site-agent policy disable [--json]' }],
-                ['Немедленно отключает доступ и в Live закрывает все активные TCP- и видеосессии.'],
-              ],
-              [
-                [{ code: 'policy windows set' }],
-                [{ code: 'site-agent policy windows set [--window days/HH:MM-HH:MM]... [--from-json <path|->] [--json]' }],
-                ['Задаёт расписание разрешённых окон работы площадки.'],
-              ],
-              [
-                [{ code: 'policy windows clear' }],
-                [{ code: 'site-agent policy windows clear [--json]' }],
-                ['Удаляет локальные окна (при ', { code: 'enabled=true' }, ' доступ круглосуточный).'],
-              ],
-              [
-                [{ code: 'webui password-set' }],
-                [{ code: 'site-agent webui password-set --password-stdin [--json]' }],
-                ['Задаёт пароль WebUI (8 символов..72 байта), удаляет ', { code: 'setup-token' }, ' и сбрасывает браузерные сессии.'],
-              ],
+              [[{ code: 'policy show' }], [{ code: 'site-agent policy show [--json]' }], ['Флаг ', { code: 'enabled' }, ', ', { code: 'inWindow' }, ' и расписание локальных окон.']],
+              [[{ code: 'policy enable / disable' }], [{ code: 'site-agent policy (enable|disable) [--json]' }], ['Включение доступа либо мгновенный kill-switch всех TCP- и видеосессий.']],
+              [[{ code: 'policy windows set / clear' }], [{ code: 'site-agent policy windows (set --window days/HH:MM-HH:MM | clear) [--json]' }], ['Локальное расписание окон доступа на площадке.']],
+              [[{ code: 'webui password-set' }], [{ code: 'site-agent webui password-set --password-stdin [--json]' }], ['Задаёт пароль локального WebUI и сбрасывает браузерные сессии.']],
             ],
           },
         ],
@@ -621,66 +317,12 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Команда', 'Синтаксис', 'Назначение'],
             rows: [
-              [
-                [{ code: 'targets list' }],
-                [{ code: 'site-agent targets list [--json]' }],
-                ['Показывает все цели в белом списке ', { code: 'allow' }, '.'],
-              ],
-              [
-                [{ code: 'targets set' }],
-                [{ code: 'site-agent targets set (--id <id> --host <ip> --port <p> | --from-json <path|->) [--kind ...] [--name ...] [--interface ...] [--json]' }],
-                ['Идемпотентно добавляет или обновляет цель; в Live сразу отправляет список в HUB.'],
-              ],
-              [
-                [{ code: 'targets remove' }],
-                [{ code: 'site-agent targets remove <id> [--json]' }],
-                ['Удаляет цель и в Live немедленно закрывает активные сессии к ней.'],
-              ],
-              [
-                [{ code: 'targets probe' }],
-                [{ code: 'site-agent targets probe (--id <id> | --host <ip> --port <p>) [--s7] [--timeout 3s] [--json]' }],
-                ['Проверяет TCP-доступность и (при ', { code: '--s7' }, ') read-only статус CPU (', { code: 'SZL 0x0424' }, ').'],
-              ],
-              [
-                [{ code: 'cameras list' }],
-                [{ code: 'site-agent cameras list [--json]' }],
-                ['Выводит список камер без раскрытия паролей (флаг ', { code: 'hasPassword' }, ').'],
-              ],
-              [
-                [{ code: 'cameras set' }],
-                [{ code: 'site-agent cameras set (--id <id> --host <ip> | --from-json <path|->) [--rtsp-port 554] [--onvif-port 0] [--password-stdin] [--transport udp|tcp] [--publish true|false] [--json]' }],
-                ['Создаёт или обновляет камеру; без ', { code: '--password-stdin' }, ' старый пароль сохраняется.'],
-              ],
-              [
-                [{ code: 'cameras remove' }],
-                [{ code: 'site-agent cameras remove <id> [--json]' }],
-                ['Удаляет камеру и останавливает её публикацию в HUB.'],
-              ],
-              [
-                [{ code: 'cameras discover' }],
-                [{ code: 'site-agent cameras discover [--interface <iface>] [--cidr <cidr>] [--timeout 4s] [--json]' }],
-                ['Поиск камер по ONVIF WS-Discovery на выбранном сетевом интерфейсе.'],
-              ],
-              [
-                [{ code: 'cameras identify' }],
-                [{ code: 'site-agent cameras identify (--id <id> | --host <ip>) [--onvif-port 0] [--username ...] [--password-stdin] [--json]' }],
-                ['Запрашивает ONVIF-паспорт камеры: модель, RTSP-путь и поддержку PTZ.'],
-              ],
-              [
-                [{ code: 'cameras probe' }],
-                [{ code: 'site-agent cameras probe <id> [--timeout 8s] [--json]' }],
-                ['Выполняет RTSP ', { code: 'DESCRIBE' }, ' и проверяет наличие дорожки ', { code: 'H.264' }, '.'],
-              ],
-              [
-                [{ code: 'network interfaces' }],
-                [{ code: 'site-agent network interfaces [--json]' }],
-                ['Список активных сетевых интерфейсов (', { code: 'ethernet' }, ' / ', { code: 'wifi' }, ') и IPv4-подсетей.'],
-              ],
-              [
-                [{ code: 'audit list' }],
-                [{ code: 'site-agent audit list [--limit 50] [--event <kind>] [--since <rfc3339>] [--json]' }],
-                ['Читает последние записи ', { code: 'audit.jsonl' }, ' с фильтром по типу события и времени (', { code: 'limit: 1..500' }, ').'],
-              ],
+              [[{ code: 'targets list / set / remove' }], [{ code: 'site-agent targets (list | set --id ... --host ... --port ... | remove <id>) [--json]' }], ['Управление белым списком ', { code: 'allow' }, ' (в Live применяется сразу).']],
+              [[{ code: 'targets probe' }], [{ code: 'site-agent targets probe (--id <id> | --host <ip> --port <p>) [--s7] [--json]' }], ['Проверка TCP-доступности и read-only статуса ПЛК S7.']],
+              [[{ code: 'cameras list / set / remove' }], [{ code: 'site-agent cameras (list | set --id ... --host ... --password-stdin | remove <id>) [--json]' }], ['Регистрация IP-камер без раскрытия паролей.']],
+              [[{ code: 'cameras discover / identify / probe' }], [{ code: 'site-agent cameras (discover|identify|probe) ... [--json]' }], ['ONVIF-поиск, паспорт модели/PTZ и проверка RTSP H.264.']],
+              [[{ code: 'network interfaces' }], [{ code: 'site-agent network interfaces [--json]' }], ['Активные сетевые интерфейсы площадки и IPv4-подсети.']],
+              [[{ code: 'audit list' }], [{ code: 'site-agent audit list [--limit 50] [--event <kind>] [--since <rfc3339>] [--json]' }], ['Локальный журнал ', { code: 'audit.jsonl' }, ' (включая события ', { code: 'deny' }, ' и ', { code: 'ptz' }, ').']],
             ],
           },
         ],
@@ -691,8 +333,26 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
     id: 'troubleshooting',
     title: 'Устранение неисправностей',
     summary:
-      'Быстрая диагностика и устранение типовых проблем: запуск HUB, лицензия и сертификаты, туннели RL EDGE, доступ к контроллерам и видео WebRTC H.264.',
+      'Быстрая диагностика типовых сбоев: сервер HUB и лицензия, коды отказов Trakt (дрейф часов, отзыв, привязка IP), шлюзы RL EDGE, контроллеры S7 и видеопотоки WebRTC H.264.',
     sections: [
+      {
+        id: 'trakt-issues',
+        title: 'Отказы подключения Trakt',
+        blocks: [
+          {
+            type: 'table',
+            headers: ['Код / симптом', 'Причина и решение'],
+            rows: [
+              [[{ code: 'clock_drift' }], ['Расхождение часов на площадке превышает ', { code: 'maxClockDriftSec' }, ' или серверное время ещё не получено. Проверьте NTP/chrony и убедитесь, что ', { code: 'HELLO_OK.ServerTime' }, ' приходит корректно.']],
+              [[{ code: 'ticket_expired' }], ['Билет истёк либо часы клиента/шлюза сильно сдвинуты. Переподключитесь в десктоп-клиенте и сверьте время.']],
+              [[{ code: 'session_revoked' }], ['Сессия была отозвана администратором (Kill-Switch) или отключён пользователь. Запустите новую сессию после проверки прав.']],
+              [[{ code: 'ip_mismatch' }], ['Включена привязка билета к IP (', { code: 'traktPinClientIp' }, '), а клиент сменил сеть (например, Wi-Fi ↔ LTE). Перевыпустите билет с текущего адреса.']],
+              [[{ code: 'HTTP 429' }, ' на ', { code: '/trakt/v1/client' }], ['Сработал rate-limit или штраф за серию неудачных попыток входа. Подождите 30 секунд и проверьте корректность учётных данных/ключей.']],
+              [[{ code: 'ticket_key_revoked' }], ['Ключ ', { code: 'trakt-signer' }, ' был ротирован, а старый ключ уже удалён из ', { code: 'ticketPubKeys' }, ' на RL EDGE. Обновите список публичных ключей агента.']],
+            ],
+          },
+        ],
+      },
       {
         id: 'hub-issues',
         title: 'Сервер RemoteLab HUB',
@@ -701,84 +361,25 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Симптом / ошибка', 'Причина и решение'],
             rows: [
-              [
-                ['Код ', { code: '3' }, ' (', { code: 'auth_required' }, ' / ', { code: 'insecure_session_file' }, ')'],
-                [
-                  'Выполните ',
-                  { code: 'rl-ctl auth login' },
-                  ' заново. На Linux/macOS ограничьте права файла сессии: ',
-                  { code: 'chmod 600 ~/.remotelab/ctl-session.json' },
-                  '.',
-                ],
-              ],
-              [
-                [{ code: 'doctor' }, ' → ', { code: 'secret_key' }, ' / ', { code: 'database' }],
-                ['Проверьте, что ', { code: 'LAB_SECRET_KEY' }, ' в ', { code: '.env' }, ' совпадает с ключом, которым зашифрована SQLite.'],
-              ],
-              [
-                [{ code: 'doctor' }, ' → ', { code: 'clock_skew' }],
-                ['Синхронизируйте системное время через NTP/chrony (допуск ≤ 30 с). Критично для токенов и лицензии Ed25519.'],
-              ],
-              [
-                [{ code: 'doctor' }, ' → ', { code: 'edge_hub' }, ' / ', { code: 'mediamtx' }],
-                ['Убедитесь, что все 5 контейнеров Compose запущены и значение ', { code: 'LAB_EDGE_HUB_TOKEN' }, ' совпадает.'],
-              ],
-              [
-                [{ code: 'restore' }, ' сообщает о занятой БД'],
-                ['Остановите ', { code: 'lab-portal' }, ' перед восстановлением. Флаг ', { code: '--force' }, ' применяйте только при отсутствии записи в SQLite.'],
-              ],
+              [['Код ', { code: '3' }, ' (', { code: 'auth_required' }, ' / ', { code: 'totp_required' }, ')'], ['Выполните ', { code: 'rl-ctl auth login' }, ' (с ', { code: '--totp-code' }, ' при включённой 2FA). На Linux проверьте ', { code: 'chmod 600' }, ' на файле сессии.']],
+              [[{ code: 'doctor' }, ' → ', { code: 'secret_key' }, ' / ', { code: 'database' }], ['Убедитесь, что ', { code: 'LAB_SECRET_KEY' }, ' в ', { code: '.env' }, ' совпадает с ключом шифрования SQLite.']],
+              [[{ code: 'doctor' }, ' → ', { code: 'trakt_signer' }, ' / ', { code: 'edge_hub' }], ['Проверьте, что все контейнеры запущены и внутренние Bearer-токены синхронизированы.']],
+              [[{ code: 'restore' }, ' сообщает о занятой БД'], ['Остановите ', { code: 'lab-portal' }, ' перед восстановлением архива.']],
             ],
           },
         ],
       },
       {
         id: 'edge-issues',
-        title: 'Шлюз RL EDGE и обратный туннель',
+        title: 'Шлюз RL EDGE и контроллеры',
         blocks: [
           {
             type: 'table',
             headers: ['Симптом / ошибка', 'Причина и решение'],
             rows: [
-              [
-                [{ code: 'status' }, ' показывает ', { code: 'offline' }],
-                [
-                  'Проверьте службу (',
-                  { code: 'systemctl status site-agent' },
-                  ' или службу Windows), совпадение пути ',
-                  { code: '--config' },
-                  ' и наличие файлов ',
-                  { code: 'cli-control.json' },
-                  ' и ',
-                  { code: 'cli.token' },
-                  '.',
-                ],
-              ],
-              [
-                ['Код ', { code: '3' }, ' (', { code: 'auth_failed' }, ') на шлюзе'],
-                ['Локальный API отклонил ', { code: 'cli.token' }, '. Проверьте права ', { code: '0600' }, ' и перезапустите службу, чтобы пересоздать токен.'],
-              ],
-              [
-                [{ code: 'wait --connected' }, ' или ', { code: 'edge wait' }, ' — таймаут (код ', { code: '5' }, ')'],
-                [
-                  'Проверьте поле ',
-                  { code: 'connection.lastError' },
-                  ' в ',
-                  { code: 'site-agent status --json' },
-                  ' и запустите ',
-                  { code: 'site-agent doctor --json' },
-                  '. Для внутреннего CA перепривяжите шлюз с ',
-                  { code: '--ca-cert <pem>' },
-                  '. После ',
-                  { code: 'edge revoke' },
-                  ' сначала выполните ',
-                  { code: 'site-agent unenroll --yes' },
-                  '.',
-                ],
-              ],
-              [
-                [{ code: 'targets probe --s7' }, ': ', { code: 'reachable: true' }, ', нет ', { code: 'plcMode' }],
-                ['Порт TCP ', { code: '102' }, ' открыт, но ПЛК не ответил на read-only запрос ', { code: 'SZL 0x0424' }, '. Проверьте ', { code: '--s7-rack' }, ' / ', { code: '--s7-slot' }, ' и поле ', { code: 's7Error' }, '.'],
-              ],
+              [[{ code: 'status' }, ' показывает ', { code: 'offline' }], ['Проверьте службу ', { code: 'site-agent' }, ', путь ', { code: '--config' }, ' и наличие файлов ', { code: 'cli-control.json' }, ' / ', { code: 'cli.token' }, '.']],
+              [[{ code: 'wait --connected' }, ' — таймаут (код ', { code: '5' }, ')'], ['Посмотрите ', { code: 'connection.lastError' }, ' в ', { code: 'site-agent status --json' }, '. Для внутреннего CA перепривяжите шлюз с ', { code: '--ca-cert' }, '.']],
+              [[{ code: 'targets probe --s7' }, ': порт открыт, нет ', { code: 'plcMode' }], ['Проверьте ', { code: '--s7-rack' }, ' / ', { code: '--s7-slot' }, ' и доступность read-only SZL-диагностики на контроллере.']],
             ],
           },
         ],
@@ -791,22 +392,9 @@ export const CLI_REFERENCE_DOCS: DocPage[] = [
             type: 'table',
             headers: ['Симптом / ошибка', 'Причина и решение'],
             rows: [
-              [
-                [{ code: 'cameras probe' }, ' сообщает про ', { code: 'H.265' }],
-                ['Тракт WebRTC поддерживает только ', { code: 'H.264' }, '. Переключите основной видеопоток камеры на H.264 и повторите проверку.'],
-              ],
-              [
-                [{ code: 'cameras discover' }, ' ничего не находит'],
-                ['Проверьте интерфейсы командой ', { code: 'site-agent network interfaces --json' }, ' и явно передайте ', { code: '--interface <iface>' }, ' или ', { code: '--cidr <subnet>' }, '.'],
-              ],
-              [
-                [{ code: 'cameras check' }, ' падает для ', { code: 'push' }, '-камеры'],
-                ['Убедитесь, что шлюз ', { code: 'online' }, ', для камеры задано ', { code: 'publish=true' }, ', и на площадке проходит ', { code: 'site-agent cameras probe <id>' }, '.'],
-              ],
-              [
-                ['Чёрный экран или ошибка входа трансляции в клиенте'],
-                ['Проверьте доступность порта ', { code: '8189/udp' }, ' (ICE) до HUB, актуальность адреса подпути reverse-proxy и содержимое ', { code: 'video.log' }, ' на стороне клиента.'],
-              ],
+              [[{ code: 'cameras probe' }, ' сообщает про ', { code: 'H.265' }], ['WebRTC поддерживает только ', { code: 'H.264' }, '. Переключите поток камеры на H.264 и повторите проверку.']],
+              [[{ code: 'cameras discover' }, ' ничего не находит'], ['Проверьте интерфейсы через ', { code: 'site-agent network interfaces --json' }, ' и укажите ', { code: '--interface' }, ' или ', { code: '--cidr' }, '.']],
+              [['Чёрный экран при живом соединении'], ['Убедитесь, что открыты UDP-порты ', { code: '8189/udp' }, ' и ', { code: '8190/udp' }, ', а системный фаервол не блокирует ICE-трафик.']],
             ],
           },
         ],

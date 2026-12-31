@@ -25,7 +25,7 @@ export const DOCS_NAV_TREE: DocNavItem[] = [
     children: [
       { kind: 'page', pageId: 'components' },
       { kind: 'page', pageId: 'architecture' },
-      { kind: 'page', pageId: 'security' },
+      { kind: 'page', pageId: 'trakt' },
     ],
   },
   {
@@ -36,7 +36,9 @@ export const DOCS_NAV_TREE: DocNavItem[] = [
     children: [
       { kind: 'page', pageId: 'install-hub' },
       { kind: 'page', pageId: 'install-edge' },
+      { kind: 'page', pageId: 'auth-iam' },
       { kind: 'page', pageId: 'stands-access' },
+      { kind: 'page', pageId: 'audit-sessions' },
       { kind: 'page', pageId: 'operations-dr' },
     ],
   },

@@ -4,7 +4,7 @@ export type InlineSpan =
   | { strong: string }
   | { link: { label: string; pageId: string; sectionId?: string } };
 
-export type DocDiagramId = 'architecture-c4' | 'connection-flow';
+export type DocDiagramId = 'architecture-c4' | 'trakt-handshake' | 'split-dmz' | 'connection-flow';
 
 export type DocCodeLanguage = 'bash' | 'json' | 'yaml' | 'text';
 

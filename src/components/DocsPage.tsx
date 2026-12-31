@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  FileDown,
   Info,
   Lightbulb,
   Link2,
@@ -341,6 +342,21 @@ export function DocsPage({
           <div className="flex-1 min-w-0 max-w-md ml-auto">
             <DocsSearchBox onSelectResult={onNavigateDoc} />
           </div>
+          <a
+            href="./docs/RemoteLab-Documentation.pdf"
+            download="RemoteLab-Documentation.pdf"
+            aria-label="Скачать документацию в PDF"
+            title="Скачать PDF"
+            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-2 text-xs font-medium shrink-0 transition-colors hover:bg-[var(--accent-soft)]"
+            style={{
+              backgroundColor: 'var(--panel)',
+              borderColor: 'var(--line-2)',
+              color: 'var(--accent)',
+            }}
+          >
+            <FileDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>PDF</span>
+          </a>
         </div>
       </div>
 

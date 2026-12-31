@@ -600,3 +600,53 @@
 @media (prefers-reduced-motion: reduce) {
   .sa, .sa-blink { animation: none !important; }
 }
+/* Hero: чертёжная сетка и сигналы к кнопке демо */
+/* Телефоны и тач-экраны: без точек */
+@media (max-width: 1023px), (hover: none) {
+  .rl-dots {
+    display: none;
+  }
+}
+
+/* Hero: движение внутри иллюстраций */
+.rl-pan {
+  animation: rl-pan 6s ease-in-out infinite;
+}
+
+@keyframes rl-pan {
+  0%, 100% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+}
+
+.rl-trend {
+  stroke-dasharray: 100;
+  animation: rl-trend 5s ease-in-out infinite;
+}
+
+@keyframes rl-trend {
+  0%, 100% { stroke-dashoffset: 0; }
+  50% { stroke-dashoffset: 35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-pan,
+  .rl-trend {
+    animation: none;
+  }
+}
+
+/* Пар над кружкой */
+.rl-steam {
+  animation: rl-steam 2.6s ease-in-out infinite;
+}
+
+@keyframes rl-steam {
+  0%, 100% { opacity: 0.3; transform: translateY(1.5px); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rl-steam {
+    animation: none;
+  }
+}

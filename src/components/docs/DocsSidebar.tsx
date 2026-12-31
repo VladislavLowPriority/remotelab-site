@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, FileDown } from 'lucide-react';
 import {
   DOCS_NAV_TREE,
   DOCS_PAGES_BY_ID,
@@ -114,6 +114,20 @@ export function DocsSidebar({
       <nav aria-label="Навигация по документации">
         {renderItems(DOCS_NAV_TREE)}
       </nav>
+      <div className="mt-6 pt-4 border-t" style={{ borderColor: 'var(--line)' }}>
+        <a
+          href="./docs/RemoteLab-Documentation.pdf"
+          download="RemoteLab-Documentation.pdf"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2 text-[0.8125rem] font-medium transition-colors hover:bg-[var(--accent-soft)]"
+          style={{
+            borderColor: 'var(--line-2)',
+            color: 'var(--accent)',
+          }}
+        >
+          <FileDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Скачать PDF</span>
+        </a>
+      </div>
     </div>
   );
 }

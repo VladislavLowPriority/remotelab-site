@@ -124,6 +124,30 @@ test('searchDocs finds Russian prose, CLI commands, and multi-token queries', ()
   const auditResults = searchDocs('audit list');
   assert.ok(auditResults.length > 0);
   assert.ok(auditResults.some((r) => r.pageId === 'cli-edge'));
+
+  const traktResults = searchDocs('trakt');
+  assert.ok(traktResults.length > 0);
+  assert.ok(traktResults.some((r) => r.pageId === 'trakt'));
+
+  const hubAdminResults = searchDocs('tgt_hub_admin');
+  assert.ok(hubAdminResults.length > 0);
+  assert.ok(hubAdminResults.some((r) => r.pageId === 'trakt' || r.pageId === 'auth-iam'));
+
+  const clockDriftResults = searchDocs('clock_drift');
+  assert.ok(clockDriftResults.length > 0);
+  assert.ok(clockDriftResults.some((r) => r.pageId === 'troubleshooting'));
+
+  const pkceResults = searchDocs('Brokered PKCE');
+  assert.ok(pkceResults.length > 0);
+  assert.ok(pkceResults.some((r) => r.pageId === 'auth-iam'));
+
+  const auditExportResults = searchDocs('audit export');
+  assert.ok(auditExportResults.length > 0);
+  assert.ok(auditExportResults.some((r) => r.pageId === 'audit-sessions' || r.pageId === 'cli-hub'));
+
+  const splitDmzResults = searchDocs('split-gate');
+  assert.ok(splitDmzResults.length > 0);
+  assert.ok(splitDmzResults.some((r) => r.pageId === 'architecture' || r.pageId === 'install-hub'));
 });
 
 test('documentation content is fully anonymized with no cstlab or lab-316 references', () => {

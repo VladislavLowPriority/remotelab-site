@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { HERO_PILLARS } from '../data/siteData';
 import {
@@ -6,6 +6,7 @@ import {
   HeroToolsIllustration,
   HeroVideoAuditIllustration,
 } from './TechIcons';
+import { HeroSignals } from './HeroSignals';
 
 interface HeroSectionProps {
   onRequestDemo: () => void;
@@ -40,7 +41,7 @@ function RemoteLabWordmark() {
           style={{
             height: '1em',
             width: 'auto',
-            color: 'var(--ink-3)',
+            color: 'var(--ink-1)',
           }}
           fill="currentColor"
         >
@@ -123,6 +124,8 @@ function RemoteLabWordmark() {
 }
 
 export function HeroSection({ onRequestDemo }: HeroSectionProps) {
+  const ctaRef = useRef<HTMLDivElement>(null);
+
   return (
     <section
       className="relative border-b overflow-x-clip"
@@ -133,6 +136,8 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
     >
       <div className="mx-auto max-w-[77.5rem] px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-11 sm:pb-14">
         {/* Центральная подача продукта */}
+        <div className="relative isolate">
+        <HeroSignals anchorRef={ctaRef} />
         <div className="mx-auto max-w-3xl text-center">
           <p
             className="rl-enter mb-4 text-xs sm:text-sm font-medium tracking-wide"
@@ -152,10 +157,8 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
             аудит действий.
           </p>
 
-          <div
-            className="rl-enter mt-8 flex items-center justify-center"
-            style={{ '--rl-delay': '180ms' } as CSSProperties}
-          >
+          <div ref={ctaRef} className="mt-8 flex justify-center">
+            <div className="rl-enter" style={{ '--rl-delay': '180ms' } as CSSProperties}>
             <button
               type="button"
               onClick={onRequestDemo}
@@ -177,7 +180,9 @@ export function HeroSection({ onRequestDemo }: HeroSectionProps) {
                 aria-hidden="true"
               />
             </button>
+            </div>
           </div>
+        </div>
         </div>
 
         {/* Три открытые опоры без лишних рамок и серой коробки */}
